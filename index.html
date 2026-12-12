@@ -1,0 +1,635 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#12234a">
+<meta name="robots" content="noindex,nofollow">
+<title>ลงเวรการเงิน</title>
+<script>
+/* ===== ตั้งค่า Firebase =====
+   null = โหมดทดลอง (ข้อมูลอยู่ในเครื่องนี้เท่านั้น)
+   ใช้งานจริง: แทน null ด้วย { apiKey: "...", authDomain: "...", databaseURL: "...", projectId: "...", appId: "..." }
+   ดูขั้นตอนใน วิธีติดตั้ง.md */
+const FIREBASE_CONFIG = {
+  apiKey: "AIzaSyDyRfolJPooKlM8LN-WkQc-EK9Or7fOc3k",
+  authDomain: "checkinaf.firebaseapp.com",
+  databaseURL: "https://checkinaf-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "checkinaf",
+  storageBucket: "checkinaf.firebasestorage.app",
+  messagingSenderId: "5751573177",
+  appId: "1:5751573177:web:7872e9a2c0c8ff61c52968"
+};
+
+(function () { let t = null; try { t = localStorage.getItem('duty-theme'); } catch (e) {}
+  document.documentElement.dataset.theme = t || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'); })();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#e9eef6;--surface:#fff;--soft:#f4f7fb;--text:#14203a;--muted:#566179;--line:#d3dbe8;--navy:#12234a;
+  --blue:#1f4391;--blue-soft:#e8eefb;--gold:#e9b93a;--green:#0b6b4c;--green-soft:#e3f4ec;--red:#a8380f;--red-soft:#fdeee6;
+  --c0:#9a5b06;--c1:#2766bb;--c2:#6b4fb3;--c3:#13766a;--pip:#fff;color-scheme:light}
+:root[data-theme=dark]{--bg:#0c1325;--surface:#172039;--soft:#1e2946;--text:#e7ebf5;--muted:#a6b0c8;--line:#303c5e;--navy:#0a1023;
+  --blue:#8eacf5;--blue-soft:#22325f;--green:#86dfba;--green-soft:#143529;--red:#ffb08c;--red-soft:#3a2015;
+  --c0:#eaa544;--c1:#6ba4ee;--c2:#a996ea;--c3:#4dbda9;--pip:#0c1325;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.55 Sarabun,"Leelawadee UI",Tahoma,sans-serif}
+button,input,select{font:inherit;color:inherit}
+h1{font-size:25px;line-height:1.3;margin:0 0 4px}h2{font-size:18px;margin:26px 0 10px}h3{font-size:17px;margin:0}p{margin:0}
+.muted{color:var(--muted);font-size:15px}.num{font-variant-numeric:tabular-nums}
+.wrap{max-width:1040px;margin:0 auto;padding:0 16px}
+#app{padding-top:24px;padding-bottom:56px}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+header{background:var(--navy);color:#fff}
+.top{display:flex;align-items:center;gap:12px;min-height:60px}
+.brand{font-weight:700;font-size:18px;display:flex;align-items:center;gap:10px;white-space:nowrap}
+.brand i{width:28px;height:28px;border-radius:7px;background:var(--gold);color:#12234a;display:grid;place-items:center;font-style:normal}
+.who{margin-left:auto;text-align:right;font-size:15px;line-height:1.25;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.who small{display:block;color:#b9c5e0;font-size:13px;overflow:hidden;text-overflow:ellipsis}
+.tbtn{background:#ffffff1a;border:0;color:#fff;border-radius:8px;min-height:40px;padding:0 12px;cursor:pointer;white-space:nowrap}
+.tbtn:hover{background:#ffffff30}
+nav{border-top:1px solid #ffffff1f}nav .wrap{display:flex;gap:4px;overflow-x:auto}
+nav a{color:#c4cee6;text-decoration:none;padding:11px 12px;white-space:nowrap;border-bottom:3px solid transparent}
+nav a.on{color:#fff;font-weight:600;border-color:var(--gold)}
+.demo{background:#f7e3a8;color:#4b3800;font-size:14px;padding:7px 0}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:18px}
+.btn{border:1px solid var(--line);background:var(--surface);border-radius:9px;min-height:44px;padding:0 16px;font-weight:600;cursor:pointer}
+.btn:hover{background:var(--soft)}.btn:disabled{opacity:.5;cursor:default}
+.btn.pri{background:#1f4391;border-color:#1f4391;color:#fff}.btn.pri:hover{background:#18367a}
+.btn.ok{background:#0b6b4c;border-color:#0b6b4c;color:#fff}.btn.ok:hover{background:#08563d}
+.btn.dan{color:var(--red)}.btn.sm{min-height:38px;padding:0 12px;font-size:15px}
+.block{width:100%}
+label.f{display:block;font-weight:600;margin-top:14px}
+label.f input,label.f select{display:block;margin-top:5px;font-weight:400}
+input,select{width:100%;min-height:46px;border:1px solid var(--line);border-radius:9px;background:var(--surface);padding:0 12px}
+.err{color:var(--red);background:var(--red-soft);border-radius:8px;padding:9px 12px;margin-top:14px}
+.gate{max-width:460px;margin:12px auto}
+.seg{display:flex;background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:4px;margin:18px 0 4px}
+.seg button{flex:1;border:0;background:none;border-radius:7px;min-height:42px;font-weight:600;color:var(--muted);cursor:pointer}
+.seg button.on{background:var(--surface);color:var(--text);box-shadow:0 1px 3px #0003}
+.home{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:18px;align-items:start}
+.mhead{display:flex;align-items:center;gap:8px;margin-bottom:12px}.mhead h2{margin:0;flex:1;font-size:20px}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
+.dow{text-align:center;font-size:14px;color:var(--muted);padding-bottom:2px}
+.day{border:1px solid var(--line);background:var(--surface);border-radius:8px;min-height:74px;padding:6px;display:flex;flex-direction:column;gap:4px;cursor:pointer;text-align:left}
+.day:hover{border-color:var(--blue)}
+.day b{font-weight:600;line-height:1.2;display:flex;justify-content:space-between;align-items:center}
+.day.sel{border-color:var(--blue);box-shadow:inset 0 0 0 1px var(--blue)}
+.day.today b span{background:var(--gold);color:#12234a;border-radius:6px;padding:0 6px}
+.star{flex:none;color:#12234a;background:var(--gold);border-radius:50%;width:9px;height:9px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:12px;font-size:14px;color:var(--muted)}
+.legend span{display:flex;align-items:center;gap:6px}
+.shift{border-top:1px solid var(--line);padding:14px 0}.shift:last-child{padding-bottom:0}
+.ppl{list-style:none;margin:8px 0 0;padding:0}
+.ppl li{display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:8px;background:var(--soft);margin-top:5px;flex-wrap:wrap}
+.ppl li>span:first-child{flex:1;min-width:120px;overflow-wrap:anywhere}.ppl small{display:block;color:var(--muted);font-size:14px;line-height:1.3}
+.ppl li.me{background:var(--blue-soft)}
+.tag{font-size:14px;font-weight:600;border-radius:6px;padding:1px 8px;white-space:nowrap}
+.tag.g{background:var(--green-soft);color:var(--green)}.tag.r{background:var(--red-soft);color:var(--red)}.tag.b{background:var(--blue-soft);color:var(--blue)}
+.row{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--line);flex-wrap:wrap}.row:first-child{border:0}
+.row>div:first-child{flex:1 1 190px;min-width:0;overflow-wrap:anywhere}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%}
+th,td{padding:10px 12px;text-align:right;border-top:1px solid var(--line);white-space:nowrap}th{border:0;font-size:14px;color:var(--muted)}
+th:first-child,td:first-child{text-align:left}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+dialog{border:0;border-radius:14px;padding:22px;max-width:400px;width:calc(100% - 32px);background:var(--surface);color:var(--text)}
+dialog::backdrop{background:#0a1023a8}dialog .acts{justify-content:flex-end;margin-top:20px}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#12234a;color:#fff;border-radius:10px;padding:12px 18px;max-width:calc(100% - 32px);box-shadow:0 4px 16px #0005;border:1px solid #ffffff2b}
+#toast:empty{display:none}#toast.bad{background:#8f2d0a}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.hello{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:18px}.clock{font-size:30px;font-weight:700;white-space:nowrap}
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
+.card{border-top:6px solid var(--c)}.card.open{box-shadow:0 0 0 2px var(--c)}
+.ct{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:14px}.card h2{margin:0;font-size:23px;line-height:1.3}
+.btn.big{min-height:54px;font-size:17px}.btn.big:disabled{opacity:1;color:var(--muted);background:var(--soft)}
+.done{background:var(--green-soft);color:var(--green);font-weight:700;text-align:center;border-radius:9px;min-height:54px;display:grid;place-items:center;font-size:17px}
+.cnt{margin-top:12px}.day.next{background:var(--soft)}.day.next b{color:var(--muted)}
+.pips{display:flex;flex-wrap:wrap;gap:3px}.pips i{font-style:normal;font-size:13px;line-height:18px;min-width:18px;padding:0 4px;text-align:center;border-radius:5px;color:var(--pip);background:var(--c);font-weight:700}
+.legend i{width:13px;height:13px;border-radius:4px;background:var(--c)}.shift h3::before{content:"";display:inline-block;width:11px;height:11px;border-radius:3px;background:var(--c);margin-right:8px}
+body[data-r=claim] .wrap{max-width:1560px}
+.rates{display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) auto;gap:12px;align-items:end}.rates label.f{margin:0}.rates .btn{min-height:46px}
+#pick-month{width:auto;min-width:230px;font-weight:600}body[data-r=claim] .mhead{flex-wrap:wrap}.fill{border-top:1px solid var(--line);margin-top:16px;padding-top:16px}.joinrow{display:grid;grid-template-columns:minmax(0,340px) auto;gap:12px;align-items:end;justify-content:start}.joinrow .btn{min-height:46px}.warn{background:#f7e3a8;color:#4b3800;border-radius:10px;padding:12px 16px;margin-bottom:14px}.warn ul{margin:4px 0 0;padding-left:20px}
+.claim{font-size:15px}.claim th,.claim td{padding:7px 4px;border:1px solid var(--line);text-align:center}.claim th{font-weight:600}
+.claim .l{text-align:left;padding:7px 10px}.claim .r{text-align:right;padding:7px 10px}.claim .d{min-width:27px}.claim .smc{font-size:12px}.claim .none{background:var(--soft)}
+.claim tfoot td{font-weight:700}.formhead{text-align:center;margin-bottom:14px}
+@media(max-width:800px){.rates{grid-template-columns:1fr 1fr}.rates .btn{grid-column:1/-1}}
+@media(max-width:640px){.cards{grid-template-columns:1fr}}
+@media(max-width:800px){.home{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:560px){#pick-month{flex:1 1 100%}body[data-r=claim] .mhead .btn{flex:1}.wrap{padding:0 12px}.panel{padding:14px}.brand span{display:none}.day{min-height:62px;padding:5px 4px}.day.today b span{padding:0 3px}.cal{gap:3px}
+  nav a{padding:11px 9px}}
+</style>
+</head>
+<body>
+<header id="head"></header>
+<main id="app" class="wrap"><p class="muted">กำลังเชื่อมต่อ…</p></main>
+<dialog id="dlg"></dialog>
+<div id="toast" role="status" aria-live="polite"></div>
+<script id="form-template" type="text/plain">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</script>
+<script>
+'use strict';
+const POS = { nwk: 'นวก. การเงินและบัญชี', jp: 'จพ. การเงินและบัญชี' };
+const TITLES = ['นาง', 'นางสาว', 'นาย'];
+/* รหัสเงินเดือนของผู้ดูแล มีคนเดียว คนอื่นเป็นสมาชิกทั้งหมด (ต้องตรงกับ database.rules.json) */
+const ADMIN_CODE = '99999';
+/* from/to เป็นนาทีนับจากเที่ยงคืน, cap = รับกี่คน, fri = จำนวนเฉพาะวันศุกร์
+   ถ้าแก้เวลาหรือจำนวนคนตรงนี้ ต้องแก้ database.rules.json ให้ตรงกันด้วย */
+const SHIFTS = [
+  { id: 'am', name: 'เวรเช้า', from: 480, to: 960, cap: 3, text: '08.00–16.00 น.' },
+  { id: 'pm', name: 'เวรบ่าย', from: 960, to: 1440, cap: 2, text: '16.00–00.00 น.' },
+  { id: 'night', name: 'เวรดึก', from: 0, to: 480, cap: 1, text: '00.00–08.00 น.' },
+  { id: 'smc', name: 'SMC', from: 960, to: 1200, cap: 2, fri: 1, text: '16.00–20.00 น.' },
+].map((s, i) => ({ ...s, color: `--c:var(--c${i})` }));
+const TH_M = ['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
+const TH_D = ['อาทิตย์','จันทร์','อังคาร','พุธ','พฤหัสบดี','ศุกร์','เสาร์'], TH_DS = ['อา','จ','อ','พ','พฤ','ศ','ส'];
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+const rid = () => 'm' + [...crypto.getRandomValues(new Uint8Array(12))].map(b => (b % 36).toString(36)).join('');
+
+/* ---------- เวลา (ยึดเวลาไทยเสมอ) ---------- */
+let offset = 0;
+const now = () => Date.now() + offset;
+const bkk = ms => new Date(ms + 7 * 3600e3);
+const keyOf = ms => bkk(ms).toISOString().slice(0, 10);
+const today = () => keyOf(now());
+const minute = () => { const d = bkk(now()); return d.getUTCHours() * 60 + d.getUTCMinutes(); };
+const clock = ms => bkk(ms).toISOString().slice(11, 16).replace(':', '.');
+const utc = d => new Date(d + 'T00:00Z');
+const dayText = d => { const x = utc(d); return `วัน${TH_D[x.getUTCDay()]}ที่ ${x.getUTCDate()} ${TH_M[x.getUTCMonth()]} ${x.getUTCFullYear() + 543}`; };
+const monthText = m => `${TH_M[+m.slice(5) - 1]} ${+m.slice(0, 4) + 543}`;
+const addMonth = (m, n) => new Date(Date.UTC(+m.slice(0, 4), +m.slice(5) - 1 + n, 1)).toISOString().slice(0, 7);
+const stateOf = s => minute() < s.from ? 'soon' : minute() >= s.to ? 'over' : 'open';
+const capOf = (s, d) => s.fri && utc(d).getUTCDay() === 5 ? s.fri : s.cap;
+/* ในฐานข้อมูลเก็บวันที่เป็นเลขลำดับวัน เพื่อให้กฎตรวจกับเวลาเซิร์ฟเวอร์ได้ */
+const dayNo = d => String(utc(d).getTime() / 864e5);
+const fromNo = n => new Date(n * 864e5).toISOString().slice(0, 10);
+
+/* ---------- ที่เก็บข้อมูล ---------- */
+function localBackend() {
+  const KEY = 'duty-demo-v2', subs = [];
+  const load = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } };
+  const get = p => p.split('/').reduce((o, k) => o?.[k], load()) ?? null;
+  const fire = () => [...subs].forEach(([p, cb]) => cb(get(p)));
+  addEventListener('storage', e => { if (e.key === KEY) fire(); });
+  return {
+    local: true, uid: 'local', stamp: now, get: async p => get(p),
+    async update(map) {
+      const root = load();
+      for (const [p, v] of Object.entries(map)) {
+        const ks = p.split('/'), last = ks.pop(); let o = root;
+        for (const k of ks) o = o[k] ??= {};
+        if (v === null) delete o[last]; else o[last] = v;
+      }
+      localStorage.setItem(KEY, JSON.stringify(root)); fire();
+    },
+    on(p, cb) { const s = [p, cb]; subs.push(s); cb(get(p)); return () => { const i = subs.indexOf(s); if (i >= 0) subs.splice(i, 1); }; },
+  };
+}
+async function firebaseBackend(cfg) {
+  const V = 'https://www.gstatic.com/firebasejs/13.3.0/firebase-';
+  const [A, D, U] = await Promise.all(['app', 'database', 'auth'].map(n => import(V + n + '.js')));
+  const app = A.initializeApp(cfg), db = D.getDatabase(app), auth = U.getAuth(app);
+  await auth.authStateReady();
+  if (!auth.currentUser) await U.signInAnonymously(auth);
+  D.onValue(D.ref(db, '.info/serverTimeOffset'), s => { offset = s.val() || 0; });
+  return {
+    uid: auth.currentUser.uid, stamp: () => D.serverTimestamp(),
+    get: async p => (await D.get(D.ref(db, p))).val(),
+    update: m => D.update(D.ref(db), m),
+    on: (p, cb, bad) => D.onValue(D.ref(db, p), s => cb(s.val()), bad),
+  };
+}
+
+/* ---------- สถานะ ---------- */
+const store = (box, k, v) => { try { if (v === undefined) return box.getItem(k); v === null ? box.removeItem(k) : box.setItem(k, v); } catch (e) {} return null; };
+/* รหัสที่เคยใช้ในเครื่องนี้ เก็บในเครื่องเท่านั้น */
+const known = () => { try { const a = JSON.parse(store(localStorage, 'duty-codes')); return Array.isArray(a) ? a : []; } catch (e) { return []; } };
+const remember = (code, name) => store(localStorage, 'duty-codes', JSON.stringify([{ code, name }, ...known().filter(x => x.code !== code)].slice(0, 60)));
+const forget = code => store(localStorage, 'duty-codes', JSON.stringify(known().filter(x => x.code !== code)));
+
+let BE, meId = null, offs = [], bootError = '', busy = false, privOn = false;
+const DB = { members: null, admin: null, admins: null, duties: null, private: null, rates: null, config: null };
+const UI = { tab: known().length ? 'in' : 'reg', reg: {}, fill: {}, login: { pick: known()[0]?.code || 'other', code: '', pin: '' }, err: '', month: today().slice(0, 7), day: today() };
+const me = () => DB.members?.[meId];
+/* ผู้ดูแลหลัก = เจ้าของรหัส 99999 แต่งตั้งและถอดผู้ดูแลได้ ผู้ดูแลที่แต่งตั้งแก้บัญชีผู้ดูแลด้วยกันไม่ได้ */
+const isOwner = () => !!meId && DB.admin === meId;
+const isAdmin = () => isOwner() || (!!meId && DB.admins?.[meId] === true);
+const canEdit = i => isOwner() || (isAdmin() && i !== DB.admin && DB.admins?.[i] !== true);
+const full = id => { const m = DB.members?.[id]; return m ? `${m.title || ''}${m.first} ${m.last}` : 'ไม่ทราบชื่อ'; };
+const plain = id => { const m = DB.members?.[id]; return m ? `${m.first} ${m.last}` : ''; };
+const byName = (a, b) => plain(a).localeCompare(plain(b), 'th');
+const posOf = id => POS[DB.members?.[id]?.pos] || '';
+const active = () => Object.keys(DB.members || {}).filter(i => !DB.members[i].off).sort(byName);
+const people = (d, k) => Object.entries(DB.duties?.[d]?.[k] || {}).map(([slot, v]) => ({ slot, ...v })).sort((a, b) => a.at - b.at);
+
+function toast(t, bad) { const e = $('#toast'); e.textContent = t; e.className = bad ? 'bad' : ''; clearTimeout(toast.t); toast.t = setTimeout(() => { e.textContent = ''; }, 4000); }
+const denied = e => /permission/i.test(e?.code + ' ' + e?.message);
+const problem = e => denied(e) ? 'ระบบไม่อนุญาตให้ทำรายการนี้ ลองโหลดหน้าใหม่' : 'บันทึกไม่สำเร็จ เช็คอินเทอร์เน็ตแล้วลองใหม่';
+function ask({ title, body = '', ok, danger, pin, fields }) {
+  const d = $('#dlg');
+  d.innerHTML = `<form method="dialog" novalidate><h3>${esc(title)}</h3><p class="muted">${esc(body)}</p>${pin ? '<label class="f">รหัสใหม่ 4 หลัก<input id="newpin" type="password" inputmode="numeric" maxlength="4" autocomplete="new-password"></label>' : ''}${fields || ''}
+    <div class="acts"><button class="btn" type="button" id="no">ปิด</button><button class="btn ${danger ? 'dan' : 'pri'}" value="y">${esc(ok)}</button></div></form>`;
+  $('#no').onclick = () => d.close('');
+  d.returnValue = ''; d.showModal();
+  return new Promise(r => d.addEventListener('close', () => r(d.returnValue === 'y' ? (fields ? Object.fromEntries(new FormData(d.querySelector('form'))) : pin ? digits($('#newpin').value) || '-' : true) : false), { once: true }));
+}
+
+/* ---------- สมัคร / เข้าสู่ระบบ ---------- */
+const digits = s => String(s || '').replace(/[๐-๙]/g, c => c.charCodeAt(0) - 0x0E50).replace(/[\s-]/g, '');
+const cleanName = s => String(s || '').trim().replace(/\s+/g, ' ');
+const hash = async (mid, pin) => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(`duty:${mid}:${pin}`)))].map(b => b.toString(16).padStart(2, '0')).join('');
+const okCode = c => /^\d{3,12}$/.test(c), okPin = p => /^\d{4}$/.test(p);
+const CODE_MSG = 'รหัสเงินเดือนต้องเป็นตัวเลข 3–12 หลัก', PIN_MSG = 'รหัสใช้งานต้องเป็นตัวเลข 4 หลัก';
+async function register() {
+  const r = UI.reg, code = digits(r.code), first = cleanName(r.first), last = cleanName(r.last), pin = digits(r.pin);
+  if (!okCode(code)) return CODE_MSG;
+  if (!TITLES.includes(r.title)) return 'เลือกคำนำหน้าก่อน';
+  if (!first || !last) return 'กรอกชื่อและนามสกุลให้ครบ';
+  if (!POS[r.pos]) return 'เลือกตำแหน่งก่อน';
+  if (!okPin(pin)) return PIN_MSG;
+  if (pin !== digits(r.pin2)) return 'รหัส 4 หลักทั้งสองช่องไม่ตรงกัน';
+  if (await BE.get('codes/' + code)) return 'รหัสเงินเดือนนี้สมัครไว้แล้ว ให้กดแท็บ "เข้าสู่ระบบ"';
+  const mid = rid(), h = await hash(mid, pin), join = cleanName(r.join), badJoin = 'รหัสเข้าร่วมไม่ถูกต้อง ขอรหัสจากผู้ดูแล';
+  if (BE.local && (await BE.get('config/join') || join) !== join) { await loadJoin(); return badJoin; }
+  const save = { ['codes/' + code]: mid, ['members/' + mid]: { title: r.title, first, last, pos: r.pos, at: BE.stamp() },
+    ['private/' + mid]: join ? { code, join } : { code }, ['pins/' + mid]: h, ['sessions/' + BE.uid]: { mid, code, pin: h } };
+  try { await BE.update(save); } catch (e) { if (!denied(e)) throw e; await loadJoin(); if (joinOn) return badJoin; throw e; }
+  UI.reg = {}; enter(mid, code); toast('สมัครเรียบร้อย');
+}
+/* ต้องใส่รหัสเข้าร่วมตอนสมัครหรือไม่ (ตัวรหัสเองอ่านได้เฉพาะผู้ดูแล) */
+let joinOn = false;
+async function loadJoin() { try { joinOn = !!await BE.get('config/joinOn'); } catch (e) {} }
+/* ใส่รหัสผิดเกิน 5 ครั้ง ต้องรอ 15 นาที นับที่ฐานข้อมูล เปลี่ยนเครื่องก็ไม่ช่วย */
+const MAX_TRY = 5, LOCK_MS = 15 * 6e4;
+async function countTry(mid, h) {
+  const [n, at] = await Promise.all([BE.get(`tries/${mid}/n`), BE.get(`tries/${mid}/at`)]), left = at ? at + LOCK_MS - now() : 0, next = left > 0 ? n + 1 : 1;
+  if (next > MAX_TRY) return `ใส่รหัสผิดเกิน ${MAX_TRY} ครั้ง ลองใหม่ได้ในอีก ${Math.ceil(left / 6e4)} นาที หรือให้ผู้ดูแลตั้งรหัสใหม่`;
+  await BE.update({ ['tries/' + mid]: { n: next, at: BE.stamp(), h } });
+}
+async function login() {
+  const l = UI.login, code = l.pick === 'other' || !known().length ? digits(l.code) : l.pick, pin = digits(l.pin);
+  if (!okCode(code)) return CODE_MSG;
+  if (!okPin(pin)) return PIN_MSG;
+  const mid = await BE.get('codes/' + code);
+  if (!mid) { forget(code); l.pick = 'other'; l.code = code; return 'ไม่พบรหัสเงินเดือนนี้ ตรวจตัวเลขอีกครั้ง หรือกดแท็บ "สมัครใช้งาน"'; }
+  const h = await hash(mid, pin), wrong = 'รหัส 4 หลักไม่ถูกต้อง'; l.pin = '';
+  const locked = await countTry(mid, h); if (locked) return locked;
+  if (BE.local && await BE.get('pins/' + mid) !== h) return wrong;
+  try { await BE.update({ ['sessions/' + BE.uid]: { mid, code, pin: h } }); } catch (e) { if (denied(e)) return wrong; throw e; }
+  enter(mid, code); BE.update({ ['tries/' + mid]: null }).catch(() => {});
+}
+function enter(mid, code) {
+  leave(); meId = mid; lastUse = Date.now(); store(sessionStorage, 'duty-in', '1');
+  UI.login = { pick: code, code: '', pin: '' }; UI.err = ''; UI.day = today(); UI.month = UI.day.slice(0, 7);
+  for (const k of ['members', 'admin', 'admins', 'duties'])
+    offs.push(BE.on(k === 'admin' ? 'codes/' + ADMIN_CODE : k, v => {
+      if (meId !== mid) return;
+      DB[k] = k === 'duties' ? Object.fromEntries(Object.entries(v || {}).map(([n, x]) => [fromNo(n), x])) : v || (k === 'admin' ? '' : {});
+      if (k === 'members') { if (!v?.[mid] || v[mid].off) return void logout(); remember(code, full(mid)); }
+      watchPriv();
+      changed();
+    }, () => { if (meId !== mid) return; if (k === 'admins') { DB.admins = {}; watchPriv(); changed(); } else logout(); }));
+}
+/* ข้อมูลเฉพาะผู้ดูแล เริ่มอ่านเมื่อได้สิทธิ์ และล้างทิ้งทันทีเมื่อถูกถอด */
+let privOffs = [];
+function watchPriv() {
+  if (isAdmin() && !privOn) { privOn = true; privOffs = ['private', 'rates', 'config'].map(p => BE.on(p, x => { if (!isAdmin()) return; DB[p] = x || {}; changed(); }, () => {})); }
+  else if (!isAdmin() && privOn) dropPriv();
+}
+function dropPriv() { privOffs.forEach(f => f()); privOffs = []; privOn = false; DB.private = DB.rates = DB.config = null; }
+function leave() { offs.forEach(f => f()); offs = []; dropPriv(); meId = null; for (const k in DB) DB[k] = null; UI.rate = UI.join = null; store(sessionStorage, 'duty-in', null); }
+async function logout() { leave(); UI.tab = 'in'; UI.err = ''; render(); loadJoin(); try { await BE.update({ ['sessions/' + BE.uid]: null }); } catch (e) {} }
+
+/* ---------- ลงชื่อ ---------- */
+/* เวรอื่นของวันเดียวกันที่เวลาซ้อนกันและคนนี้ลงไว้แล้ว เช่น เวรบ่ายกับ SMC */
+const clash = (d, s, mid) => SHIFTS.find(x => x.id !== s.id && x.from < s.to && s.from < x.to && people(d, x.id).some(p => p.mid === mid));
+const sign = async s => stateOf(s) !== 'open' ? 'อยู่นอกเวลาลงชื่อของเวรนี้' : place(s, today(), meId);
+const started = (s, d) => d < today() || (d === today() && minute() >= s.from);
+async function fillFor() {
+  const s = SHIFTS.find(x => x.id === UI.fill.k), d = UI.day, mid = UI.fill.i;
+  if (!s) return 'เลือกเวรก่อน'; if (!DB.members[mid] || DB.members[mid].off) return 'เลือกสมาชิกก่อน';
+  if (!started(s, d)) return 'ลงแทนล่วงหน้าไม่ได้ เวรนี้ยังไม่เริ่ม';
+  if (!await ask({ title: `ลง${s.name} ให้ ${full(mid)}?`, body: `${dayText(d)} รายการนี้จะมีป้าย "แอดมินลงให้"`, ok: 'ลงเวรให้' })) return null;
+  const msg = await place(s, d, mid, true); if (!msg) UI.fill = {}; return msg;
+}
+async function place(s, d, mid, byAdmin) {
+  const base = `duties/${dayNo(d)}/${s.id}/`;
+  if (people(d, s.id).some(p => p.mid === mid)) return 'ลงชื่อเวรนี้ไว้แล้ว';
+  const other = clash(d, s, mid); if (other) return `ลง ${other.name} วันเดียวกันไว้แล้ว ลง ${s.name} ซ้อนไม่ได้`;
+  for (let i = 1; i <= capOf(s, d); i++) {
+    const path = base + 's' + i;
+    if (await BE.get(path)) continue;
+    try { await BE.update({ [path]: { mid, at: BE.stamp(), ...(byAdmin ? { by: meId } : {}) } }); return; }
+    catch (e) { if (!await BE.get(path)) throw e; /* มีคนลงตัดหน้า ลองที่ว่างถัดไป */ }
+  }
+  return `${s.name} ครบ ${capOf(s, d)} คนแล้ว`;
+}
+
+/* ---------- หน้าจอ ---------- */
+const route = () => location.hash.replace(/^#\/?/, '') || 'duty';
+const btn = (a, t, cls, o = {}) => `<button class="btn ${cls}" data-a="${a}" ${Object.entries(o).map(([k, v]) => `data-${k}="${esc(v)}"`).join(' ')}>${t}</button>`;
+function head() {
+  const m = me(), r = route(), dark = document.documentElement.dataset.theme === 'dark';
+  const tabs = [['duty', 'ลงเวร'], ['calendar', 'ปฏิทินเวร'], ['report', 'สรุปรายเดือน']]; if (isAdmin()) tabs.push(['claim', 'ฟอร์มเบิก'], ['admin', 'ผู้ดูแล']);
+  $('#head').innerHTML = (FIREBASE_CONFIG ? '' : `<div class="demo"><div class="wrap">โหมดทดลอง: ข้อมูลอยู่ในเครื่องนี้เท่านั้น คนอื่นยังไม่เห็น</div></div>`) +
+    `<div class="wrap top"><div class="brand"><i aria-hidden="true">ว</i><span>ลงเวรการเงิน</span></div>
+    <div class="who">${m ? `${esc(full(meId))}<small>${POS[m.pos]}</small>` : ''}</div>
+    <button class="tbtn" data-a="theme">${dark ? 'โหมดสว่าง' : 'โหมดมืด'}</button>${m ? '<button class="tbtn" data-a="logout">ออก</button>' : ''}</div>` +
+    (m ? `<nav aria-label="เมนูหลัก"><div class="wrap">${tabs.map(([k, t]) => `<a href="#/${k}" ${k === r ? 'class="on" aria-current="page"' : ''}>${t}</a>`).join('')}</div></nav>` : '');
+}
+function vGate() {
+  const r = UI.reg, l = UI.login, reg = UI.tab === 'reg', ks = known();
+  const inp = (f, label, v, x = '') => `<label class="f">${label}<input data-f="${f}" value="${esc(v)}" ${x}></label>`;
+  const num = 'inputmode="numeric" autocomplete="off" maxlength="16"', pin = 'type="password" inputmode="numeric" maxlength="4"';
+  const form = reg ? inp('reg.code', 'รหัสเงินเดือน', r.code, num) +
+      `<label class="f">คำนำหน้า<select data-f="reg.title"><option value="">เลือกคำนำหน้า</option>${TITLES.map(t => `<option ${r.title === t ? 'selected' : ''}>${t}</option>`).join('')}</select></label>` + inp('reg.first', 'ชื่อ', r.first, 'maxlength="60" autocomplete="given-name"') + inp('reg.last', 'นามสกุล', r.last, 'maxlength="60" autocomplete="family-name"') +
+      `<label class="f">ตำแหน่ง<select data-f="reg.pos"><option value="">เลือกตำแหน่ง</option>${Object.entries(POS).map(([k, t]) => `<option value="${k}" ${r.pos === k ? 'selected' : ''}>${t}</option>`).join('')}</select></label>` +
+      `<div class="two">${inp('reg.pin', 'ตั้งรหัส 4 หลัก', r.pin, pin + ' autocomplete="new-password"')}${inp('reg.pin2', 'ใส่รหัสอีกครั้ง', r.pin2, pin + ' autocomplete="new-password"')}</div>` + (joinOn ? inp('reg.join', 'รหัสเข้าร่วม (ขอจากผู้ดูแล)', r.join, 'maxlength="30" autocomplete="off"') : '')
+    : (ks.length ? `<label class="f">รหัสเงินเดือน<select data-f="login.pick" data-r="1">${ks.map(x => `<option value="${esc(x.code)}" ${l.pick === x.code ? 'selected' : ''}>${esc(x.code)} · ${esc(x.name)}</option>`).join('')}<option value="other" ${l.pick === 'other' ? 'selected' : ''}>กรอกรหัสเงินเดือนเอง</option></select></label>` : '') +
+      (!ks.length || l.pick === 'other' ? inp('login.code', ks.length ? 'กรอกรหัสเงินเดือน' : 'รหัสเงินเดือน', l.code, num) : '') + inp('login.pin', 'รหัส 4 หลัก', l.pin, pin + ' autocomplete="off"');
+  return `<section class="panel gate"><h1>${reg ? 'สมัครก่อนเข้าใช้งาน' : 'เข้าสู่ระบบ'}</h1>
+    <p class="muted">${reg ? 'สมัครครั้งเดียว ครั้งต่อไปใช้รหัสเงินเดือนกับรหัส 4 หลัก' : 'เลือกหรือกรอกรหัสเงินเดือน แล้วใส่รหัส 4 หลัก'}</p>
+    <div class="seg"><button data-a="tab" data-v="reg" aria-pressed="${reg}" class="${reg ? 'on' : ''}">สมัครใช้งาน</button><button data-a="tab" data-v="in" aria-pressed="${!reg}" class="${reg ? '' : 'on'}">เข้าสู่ระบบ</button></div>
+    <form data-s="${reg ? 'reg' : 'in'}" novalidate>${form}${UI.err ? `<p class="err" role="alert">${esc(UI.err)}</p>` : ''}<button class="btn pri block" style="margin-top:20px">${reg ? 'สมัคร' : 'เข้าสู่ระบบ'}</button></form></section>`;
+}
+const listHtml = (d, s) => `<ul class="ppl">${people(d, s.id).map(p => `<li class="${p.mid === meId ? 'me' : ''}"><span>${esc(full(p.mid))}<small>${posOf(p.mid)}</small></span>${p.by ? '<span class="tag b">แอดมินลงให้</span>' : `<b class="num">${clock(p.at)} น.</b>`}${isAdmin() ? btn('remove', 'ลบ', 'sm dan', { d, k: s.id, i: p.slot }) : ''}</li>`).join('')}</ul>`;
+function vDuty() {
+  const d = today();
+  return `<div class="hello"><div><h1>ลงเวรวันนี้</h1><p class="muted">${dayText(d)}</p></div><p class="clock num">${clock(now())} น.</p></div>
+    <div class="cards">${SHIFTS.map(s => {
+      const list = people(d, s.id), cap = capOf(s, d), mine = list.find(p => p.mid === meId), st = stateOf(s), isFull = list.length >= cap, other = clash(d, s, meId);
+      const foot = mine ? `<p class="done">${mine.by ? 'แอดมินลงชื่อให้แล้ว' : `ลงชื่อแล้ว เวลา ${clock(mine.at)} น.`}</p>` : st === 'open' && !isFull && !other ? btn('sign', `ลงชื่อ ${esc(s.name)}`, 'ok block big', { k: s.id })
+        : `<button class="btn block big" disabled>${st === 'soon' ? `ลงชื่อได้ตั้งแต่ ${s.text.slice(0, 5)} น.` : st === 'over' ? 'หมดเวลาลงชื่อแล้ว' : other ? `ลง ${esc(other.name)} แล้ว ลงซ้อนไม่ได้` : `ครบ ${cap} คนแล้ว`}</button>`;
+      return `<section class="panel card ${st}" style="${s.color}"><div class="ct"><div><h2>${esc(s.name)}</h2><p class="num">${s.text}</p></div>${st === 'open' && !(other && !isFull) ? (isFull ? '<span class="tag b">ครบแล้ว</span>' : '<span class="tag g">เปิดลงชื่อ</span>') : ''}</div>${foot}
+        <p class="muted cnt num">ลงชื่อแล้ว ${list.length} จาก ${cap} คน</p>${listHtml(d, s)}</section>`;
+    }).join('')}</div><div class="acts" style="margin-top:22px">${btn('mypin', 'เปลี่ยนรหัส 4 หลัก', 'sm')}</div>`;
+}
+function fillForm(d) {
+  const f = UI.fill, opt = (v, label, on) => `<option value="${esc(v)}" ${on ? 'selected' : ''}>${esc(label)}</option>`;
+  return `<form class="fill" data-s="fill"><h3>ลงเวรให้สมาชิกที่ลืมลงชื่อ</h3>
+    <label class="f">เวร<select data-f="fill.k"><option value="">เลือกเวร</option>${SHIFTS.filter(s => started(s, d)).map(s => opt(s.id, `${s.name} (${people(d, s.id).length}/${capOf(s, d)} คน)`, f.k === s.id)).join('')}</select></label>
+    <label class="f">สมาชิก<select data-f="fill.i"><option value="">เลือกสมาชิก</option>${active().map(i => opt(i, full(i), f.i === i)).join('')}</select></label>
+    <button class="btn pri block" style="margin-top:14px">ลงเวรให้</button></form>`;
+}
+function vCalendar() {
+  const m = UI.month, first = utc(m + '-01').getUTCDay(), n = new Date(Date.UTC(+m.slice(0, 4), +m.slice(5), 0)).getUTCDate(), t = today();
+  let h = TH_DS.map(d => `<div class="dow">${d}</div>`).join('') + '<div></div>'.repeat(first);
+  for (let i = 1; i <= n; i++) {
+    const d = `${m}-${String(i).padStart(2, '0')}`, c = SHIFTS.map(s => people(d, s.id)), mine = c.some(l => l.some(p => p.mid === meId));
+    h += `<button class="day num ${d === t ? 'today' : ''} ${d === UI.day ? 'sel' : ''} ${d > t ? 'next' : ''}" data-a="day" data-d="${d}" aria-pressed="${d === UI.day}" aria-label="${esc(dayText(d) + ' ' + SHIFTS.map((s, j) => `${s.name} ${c[j].length} คน`).join(' ') + (mine ? ' มีเวรของคุณ' : ''))}"><b><span>${i}</span>${mine ? '<i class="star"></i>' : ''}</b>
+      <span class="pips">${SHIFTS.map((s, j) => c[j].length ? `<i style="${s.color}">${c[j].length}</i>` : '').join('')}</span></button>`;
+  }
+  const d = UI.day, any = SHIFTS.filter(s => people(d, s.id).length);
+  return `<div class="home"><section class="panel"><div class="mhead"><h2>${monthText(m)}</h2>${btn('month', 'ก่อนหน้า', 'sm', { n: -1 })}${btn('month', 'ถัดไป', 'sm', { n: 1 })}</div><div class="cal">${h}</div>
+    <div class="legend">${SHIFTS.map(s => `<span style="${s.color}"><i></i>${esc(s.name)}</span>`).join('')}<span><b class="star"></b>วันที่ฉันลงเวร</span></div></section>
+    <section class="panel"><h2 style="margin:0 0 10px">${dayText(d)}</h2>${any.map(s => `<div class="shift" style="${s.color}"><h3>${esc(s.name)}</h3><p class="muted num">${s.text} · ${people(d, s.id).length} จาก ${capOf(s, d)} คน</p>${listHtml(d, s)}</div>`).join('') || '<p class="muted">ไม่มีคนลงเวรในวันนี้</p>'}${isAdmin() && d <= t ? fillForm(d) : ''}</section></div>`;
+}
+const monthDays = () => Object.keys(DB.duties || {}).filter(d => d.startsWith(UI.month)).sort();
+function report() {
+  const m = {};
+  for (const d of monthDays()) for (const s of SHIFTS) for (const p of people(d, s.id)) {
+    const r = m[p.mid] ??= { id: p.mid, all: 0, by: {} }; r.by[s.id] = (r.by[s.id] || 0) + 1; r.all++;
+  }
+  return Object.values(m).sort((a, b) => byName(a.id, b.id));
+}
+function vReport() {
+  const rows = report();
+  return `<div class="mhead"><h1 style="flex:1">สรุป${monthText(UI.month)}</h1>${btn('month', 'ก่อนหน้า', 'sm', { n: -1 })}${btn('month', 'ถัดไป', 'sm', { n: 1 })}</div>
+    <section class="panel">${rows.length ? `<div class="scroll" tabindex="0"><table class="num"><thead><tr><th>ชื่อ</th>${SHIFTS.map(s => `<th>${esc(s.name)}</th>`).join('')}<th>รวม</th></tr></thead><tbody>${rows.map(r =>
+      `<tr><td>${esc(full(r.id))}<br><small class="muted">${posOf(r.id)}</small></td>${SHIFTS.map(s => `<td>${r.by[s.id] || 0}</td>`).join('')}<td><b>${r.all}</b></td></tr>`).join('')}</tbody></table></div>` : '<p class="muted">เดือนนี้ยังไม่มีคนลงเวร</p>'}</section>
+    ${isAdmin() && rows.length ? `<div class="acts" style="margin-top:14px">${btn('csv', 'ดาวน์โหลดไฟล์เปิดใน Excel', 'pri')}</div><p class="muted" style="margin-top:6px">ไฟล์มีรหัสเงินเดือนและเวลาลงชื่อทุกรายการ เฉพาะผู้ดูแลดาวน์โหลดได้</p>` : ''}`;
+}
+function csvText() {
+  const q = v => '"' + String(v ?? '').replace(/^([=+\-@\t])/, "'$1").replace(/"/g, '""') + '"', code = i => `"=""${DB.private?.[i]?.code || ''}"""`;
+  const who = i => [code(i), ...[DB.members[i]?.title, DB.members[i]?.first, DB.members[i]?.last, posOf(i)].map(q)], h = ['รหัสเงินเดือน', 'คำนำหน้า', 'ชื่อ', 'นามสกุล', 'ตำแหน่ง'];
+  const out = [[...h, ...SHIFTS.map(s => s.name), 'รวม'].map(q), ...report().map(r => [...who(r.id), ...SHIFTS.map(s => r.by[s.id] || 0), r.all]), [], [...h, 'วันที่', 'เวร', 'เวลาลงชื่อ'].map(q)];
+  for (const d of monthDays()) for (const s of SHIFTS) for (const p of people(d, s.id)) out.push([...who(p.mid), q(`${d.slice(8)}/${d.slice(5, 7)}/${+d.slice(0, 4) + 543}`), q(s.name), q(p.by ? `แอดมินลงให้เมื่อ ${`${keyOf(p.at).slice(8)}/${keyOf(p.at).slice(5, 7)}/${+keyOf(p.at).slice(0, 4) + 543}`}` : clock(p.at).replace('.', ':'))]);
+  return '﻿' + out.map(r => r.join(',')).join('\r\n');
+}
+/* ---------- ฟอร์มเบิก (ผู้ดูแลเท่านั้น) ---------- */
+const RATES = { nwk: 650, nwkSmc: 720, jp: 550, jpSmc: 570 };
+const RATE_LABEL = { nwk: 'นวก. เวรละ', nwkSmc: 'นวก. SMC เวรละ', jp: 'จพ. เวรละ', jpSmc: 'จพ. SMC เวรละ' };
+const LETTER = { am: 'ช', pm: 'บ', night: 'ด' };
+/* เรทเก็บตามเดือนที่เริ่มใช้ เดือนเก่าจึงไม่เปลี่ยนตามเมื่อปรับเรทใหม่ */
+const rateFrom = m => Object.keys(DB.rates || {}).filter(k => k <= m).sort().pop();
+const ratesFor = m => ({ ...RATES, ...(DB.rates?.[rateFrom(m)] || {}) });
+const baht = n => n.toLocaleString('en-US', { minimumFractionDigits: 2 });
+async function saveRates() {
+  const v = {};
+  for (const k in RATES) { const s = digits(UI.rate[k]); if (!/^\d{1,5}$/.test(s)) return 'เรทต้องเป็นจำนวนเต็ม 0–99999 บาท'; v[k] = +s; }
+  await BE.update({ ['rates/' + UI.month]: v }); UI.rate = null;
+}
+function claim() {
+  const by = {}, dup = [], rate = ratesFor(UI.month);
+  for (const d of monthDays()) { const seen = {};
+    for (const s of SHIFTS) for (const p of people(d, s.id)) {
+      const r = by[p.mid] ??= { base: {}, smc: {}, nb: 0, ns: 0 }, n = +d.slice(8);
+      if (s.id === 'smc') { r.smc[n] = 'SMC'; r.ns++; } else { r.base[n] = (r.base[n] || '') + LETTER[s.id]; r.nb++; }
+      (seen[p.mid] ??= []).push(s.name);
+    }
+    for (const i in seen) if (seen[i].length > 1) dup.push(`${full(i)} วันที่ ${+d.slice(8)}: ${seen[i].join(' + ')}`);
+  }
+  const ids = Object.keys(by).sort((a, b) => (DB.members[a]?.pos === 'nwk' ? 0 : 1) - (DB.members[b]?.pos === 'nwk' ? 0 : 1) || byName(a, b));
+  const rows = [];
+  for (const i of ids) { const m = DB.members[i] || {}, x = { code: DB.private?.[i]?.code || '', title: m.title || '', first: m.first || '', last: m.last || '', pos: posOf(i) };
+    if (by[i].nb) rows.push({ ...x, days: by[i].base, n: by[i].nb, rate: rate[m.pos] });
+    if (by[i].ns) rows.push({ ...x, days: by[i].smc, n: by[i].ns, rate: rate[m.pos + 'Smc'], smc: true });
+  }
+  rows.forEach(r => { r.sum = r.n * r.rate; });
+  return { rows, dup, n: rows.reduce((a, r) => a + r.n, 0), sum: rows.reduce((a, r) => a + r.sum, 0) };
+}
+function readNum(n, tail) {
+  if (n >= 1e6) return readNum(Math.floor(n / 1e6)) + 'ล้าน' + (n % 1e6 ? readNum(n % 1e6, true) : '');
+  const D = ['', 'หนึ่ง', 'สอง', 'สาม', 'สี่', 'ห้า', 'หก', 'เจ็ด', 'แปด', 'เก้า'], U = ['', 'สิบ', 'ร้อย', 'พัน', 'หมื่น', 'แสน'], s = String(n);
+  return [...s].map((c, i) => { const p = s.length - 1 - i, d = +c;
+    return !d ? '' : p === 1 ? (d === 1 ? '' : d === 2 ? 'ยี่' : D[d]) + 'สิบ' : p === 0 && d === 1 && (n > 1 || tail) ? 'เอ็ด' : D[d] + U[p]; }).join('');
+}
+const bahtText = n => `(-${n ? readNum(n) : 'ศูนย์'}บาทถ้วน-)`;
+const formTitle = () => `ชื่อส่วนราชการ โรงพยาบาลพระจอมเกล้า จังหวัดเพชรบุรี  ประจำเดือน  ${TH_M[+UI.month.slice(5) - 1]}  พ.ศ.  ${+UI.month.slice(0, 4) + 543}`;
+/* ทุกเดือนตั้งแต่เดือนแรกที่มีคนลงเวรถึงเดือนนี้ ใหม่สุดอยู่บน */
+function monthPicker() {
+  const cnt = {}, cur = today().slice(0, 7);
+  for (const d in DB.duties) for (const s of SHIFTS) cnt[d.slice(0, 7)] = (cnt[d.slice(0, 7)] || 0) + people(d, s.id).length;
+  const all = [...Object.keys(cnt), cur, UI.month].sort(), out = [];
+  for (let m = all[0]; m <= all[all.length - 1]; m = addMonth(m, 1)) out.unshift(m);
+  return `<select id="pick-month" aria-label="เลือกเดือนของใบเบิก">${out.map(m => `<option value="${m}" ${m === UI.month ? 'selected' : ''}>${monthText(m)} · ${cnt[m] ? cnt[m] + ' เวร' : 'ไม่มีเวร'}</option>`).join('')}</select>`;
+}
+function vClaim() {
+  if (!isAdmin()) return '<h1>หน้านี้สำหรับผู้ดูแล</h1>';
+  if (!DB.rates || !DB.private) return '<p class="muted">กำลังโหลด…</p>';
+  const c = claim(), last = new Date(Date.UTC(+UI.month.slice(0, 4), +UI.month.slice(5), 0)).getUTCDate(), D = Array.from({ length: 31 }, (_, i) => i + 1), from = rateFrom(UI.month);
+  UI.rate ??= ratesFor(UI.month);
+  return `<div class="mhead"><h1 style="flex:1 1 200px">ฟอร์มเบิก</h1>${monthPicker()}${btn('month', 'ก่อนหน้า', 'sm', { n: -1 })}${btn('month', 'ถัดไป', 'sm', { n: 1 })}</div>
+    <form class="panel" data-s="rate" novalidate style="margin-bottom:16px"><div class="rates">${Object.keys(RATES).map(k => `<label class="f">${RATE_LABEL[k]}<input data-f="rate.${k}" inputmode="numeric" maxlength="5" autocomplete="off" value="${esc(UI.rate[k])}"></label>`).join('')}<button class="btn pri">บันทึกเรท</button></div>
+      <p class="muted" style="margin-top:8px">บันทึกแล้วใช้ตั้งแต่ ${monthText(UI.month)} เป็นต้นไป เดือนก่อนหน้าไม่เปลี่ยน${from ? ` · เรทที่ใช้อยู่เริ่ม ${monthText(from)}` : ''}</p></form>
+    ${c.dup.length ? `<div class="warn"><b>มีคนลงมากกว่า 1 เวรในวันเดียวกัน ตรวจก่อนเบิก</b><ul>${c.dup.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>` : ''}
+    <section class="panel"><p class="formhead">${esc(formTitle())}</p>${c.rows.length ? `<div class="scroll" tabindex="0"><table class="claim num"><thead><tr><th>ลำดับ</th><th>รหัส</th><th class="l">ชื่อ - สกุล</th><th class="l">ตำแหน่ง</th><th>อัตรา</th>${D.map(d => `<th class="d ${d > last ? 'none' : ''}">${d}</th>`).join('')}<th>รวม</th><th class="r">จำนวนเงิน</th></tr></thead>
+      <tbody>${c.rows.map((r, i) => `<tr><td>${i + 1}</td><td>${esc(r.code)}</td><td class="l">${esc(r.title + r.first + ' ' + r.last)}</td><td class="l">${r.pos}</td><td>${r.rate}</td>${D.map(d => `<td class="${r.smc ? 'smc' : ''} ${d > last ? 'none' : ''}">${r.days[d] || ''}</td>`).join('')}<td>${r.n}</td><td class="r">${baht(r.sum)}</td></tr>`).join('')}</tbody>
+      <tfoot><tr><td class="r" colspan="36">รวมเงิน</td><td>${c.n}</td><td class="r">${baht(c.sum)}</td></tr></tfoot></table></div><p style="margin-top:12px">รวมเงินจ่ายทั้งสิ้น (ตัวอักษร) <b>${bahtText(c.sum)}</b></p>` : '<p class="muted">เดือนนี้ยังไม่มีคนลงเวร</p>'}</section>
+    ${c.rows.length ? `<div class="acts" style="margin-top:14px">${btn('xlsx', 'โหลดฟอร์มเป็น Excel', 'ok')}</div>` : ''}`;
+}
+
+/* ---------- เติมข้อมูลลงแบบฟอร์ม Excel เดิม ---------- */
+const xml = s => String(s).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const colName = n => (n > 26 ? String.fromCharCode(64 + Math.floor((n - 1) / 26)) : '') + String.fromCharCode(65 + (n - 1) % 26);
+function zip(files) {
+  const te = new TextEncoder(), out = [], dir = []; let off = 0, dirLen = 0;
+  const table = Array.from({ length: 256 }, (_, n) => { for (let k = 0; k < 8; k++) n = n & 1 ? 0xEDB88320 ^ (n >>> 1) : n >>> 1; return n >>> 0; });
+  const rec = (sig, f, name) => { const b = new Uint8Array(4 + f.reduce((a, [s]) => a + s, 0) + name.length), v = new DataView(b.buffer); v.setUint32(0, sig, true); let p = 4; for (const [s, x] of f) { s === 2 ? v.setUint16(p, x, true) : v.setUint32(p, x, true); p += s; } b.set(name, p); return b; };
+  for (const [n, t] of Object.entries(files)) {
+    const name = te.encode(n), data = te.encode(t); let c = 0xFFFFFFFF; for (const x of data) c = table[(c ^ x) & 255] ^ (c >>> 8); c = (c ^ 0xFFFFFFFF) >>> 0;
+    const common = [[2, 20], [2, 0x800], [2, 0], [2, 0], [2, 33], [4, c], [4, data.length], [4, data.length], [2, name.length], [2, 0]];
+    const l = rec(0x04034b50, common, name), d = rec(0x02014b50, [[2, 20], ...common, [2, 0], [2, 0], [2, 0], [4, 0], [4, off]], name);
+    out.push(l, data); dir.push(d); off += l.length + data.length; dirLen += d.length;
+  }
+  const n = dir.length;
+  return new Blob([...out, ...dir, rec(0x06054b50, [[2, 0], [2, 0], [2, n], [2, n], [4, dirLen], [4, off], [2, 0]], [])], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+}
+async function claimFile() {
+  const bytes = Uint8Array.from(atob($('#form-template').textContent), c => c.charCodeAt(0));
+  const { head, foot, tail, ...parts } = await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).json();
+  const c = claim(), size = Math.max(16, c.rows.length), extra = size - 16, end = 5 + size, tot = end + 1;
+  /* เลขสไตล์ตามแบบฟอร์มเดิม แถวสุดท้ายมีเส้นขอบต่างจากแถวอื่น */
+  const MID = { 1: 14, 2: 15, 3: 28, 4: 58, 5: 59, 6: 56, 7: 15, 38: 55, 39: 41, 40: 18, 41: 17 }, LAST = { 1: 20, 2: 21, 3: 28, 4: 60, 5: 61, 6: 57, 7: 21, 38: 55, 39: 41, 40: 18, 41: 23 };
+  let body = '';
+  for (let i = 0; i < size; i++) {
+    const n = 6 + i, r = c.rows[i], S = n === end ? LAST : MID, H = `H${n}:AL${n}`, count = (t, k) => `SUMPRODUCT(LEN(${H})-LEN(SUBSTITUTE(${H},"${t}","")))${k}`;
+    const val = r ? { 1: i + 1, 2: /^[1-9]\d*$/.test(r.code) ? +r.code : r.code, 4: r.title + r.first, 5: r.last, 6: r.pos, 7: r.rate } : {};
+    if (r) for (const d in r.days) val[7 + +d] = r.days[d];
+    body += `<row r="${n}" ht="21.75" customHeight="1">`;
+    for (let k = 1; k <= 41; k++) {
+      const s = S[k] ?? (n === end ? 54 : 53), ref = `r="${colName(k)}${n}" s="${s}"`, v = val[k];
+      if (k === 39 || k === 40) {
+        const f = k === 39 ? `IF(COUNTA(B${n}:E${n},${H})=0,"",${count('ช', '')}+${count('บ', '')}+${count('ด', '')}+${count('SMC', '/3')})` : `IF(OR(G${n}="",AM${n}=""),"",G${n}*AM${n})`;
+        body += r ? `<c ${ref}><f>${f}</f><v>${k === 39 ? r.n : r.sum}</v></c>` : `<c ${ref} t="str"><f>${f}</f><v></v></c>`;
+      } else body += v === undefined || v === '' ? `<c ${ref}/>` : typeof v === 'number' ? `<c ${ref}><v>${v}</v></c>` : `<c ${ref} t="inlineStr"><is><t xml:space="preserve">${xml(v)}</t></is></c>`;
+    }
+    body += '</row>';
+  }
+  const bottom = foot.replace(/(<row r="|<c r="[A-Z]+)(\d+)/g, (_, a, n) => a + (+n + extra))
+    .replace('SUM(AM6:AM21)</f><v>0<', `SUM(AM6:AM${end})</f><v>${c.n}<`).replace('SUM(AN6:AN21)</f><v>0<', `SUM(AN6:AN${end})</f><v>${c.sum}<`)
+    .replace('BAHTTEXT(AN22)', `BAHTTEXT(AN${tot})`).replace('(-ศูนย์บาทถ้วน-)', bahtText(c.sum));
+  const merges = tail.replace(/<mergeCell ref="[^"]*"/g, m => m.replace(/([A-Z]+)(\d+)/g, (_, a, n) => a + (+n > 21 ? +n + extra : n)));
+  parts['xl/worksheets/sheet1.xml'] = head.replace('{{end}}', 29 + extra).replace('{{title}}', xml(formTitle())) + body + bottom + merges;
+  return zip(parts);
+}
+async function downloadClaim() {
+  if (!isAdmin()) return 'เฉพาะผู้ดูแลเท่านั้น';
+  const a = document.createElement('a'); a.href = URL.createObjectURL(await claimFile());
+  a.download = `แบบฟอร์มเบิกโอที-${monthText(UI.month).replace(' ', '-')}.xlsx`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+}
+async function editMember(i) {
+  const m = DB.members[i], old = DB.private?.[i]?.code || '', admin = i === DB.admin;
+  let v = { code: old, title: m.title || '', first: m.first, last: m.last, pos: m.pos }, err = '';
+  const sel = (n, label, list) => `<label class="f">${label}<select name="${n}">${v[n] ? '' : '<option value="">เลือก</option>'}${list.map(([k, t]) => `<option value="${k}" ${v[n] === k ? 'selected' : ''}>${t}</option>`).join('')}</select></label>`;
+  const inp = (n, label, x) => `<label class="f">${label}<input name="${n}" autocomplete="off" value="${esc(v[n])}" ${x}></label>`;
+  for (;;) {
+    const r = await ask({ title: 'แก้ข้อมูลสมาชิก', body: 'เปลี่ยนตำแหน่งแล้ว ใบเบิกทุกเดือนของคนนี้จะคิดตามเรทตำแหน่งใหม่', ok: 'บันทึก',
+      fields: inp('code', 'รหัสเงินเดือน', 'inputmode="numeric" maxlength="16"' + (admin ? ' readonly' : '')) + sel('title', 'คำนำหน้า', TITLES.map(t => [t, t])) + inp('first', 'ชื่อ', 'maxlength="60"') + inp('last', 'นามสกุล', 'maxlength="60"') + sel('pos', 'ตำแหน่ง', Object.entries(POS)) + (err ? `<p class="err" role="alert">${esc(err)}</p>` : '') });
+    if (!r) return null;
+    v = { code: digits(r.code), title: r.title, first: cleanName(r.first), last: cleanName(r.last), pos: r.pos };
+    err = !okCode(v.code) ? CODE_MSG : !TITLES.includes(v.title) ? 'เลือกคำนำหน้าก่อน' : !v.first || !v.last ? 'กรอกชื่อและนามสกุลให้ครบ' : !POS[v.pos] ? 'เลือกตำแหน่งก่อน' : '';
+    if (!err && v.code !== old && await BE.get('codes/' + v.code)) err = 'มีสมาชิกคนอื่นใช้รหัสเงินเดือนนี้แล้ว';
+    if (!err) break;
+  }
+  const u = { ['members/' + i]: { ...DB.members[i], title: v.title, first: v.first, last: v.last, pos: v.pos } };
+  if (v.code !== old) Object.assign(u, { ['codes/' + v.code]: i, ['private/' + i]: { ...DB.private[i], code: v.code } }, old ? { ['codes/' + old]: null } : {});
+  await BE.update(u);
+}
+async function saveJoin() {
+  const c = cleanName(UI.join.code); if (c.length < 6) return 'รหัสเข้าร่วมต้องมีอย่างน้อย 6 ตัว';
+  await BE.update({ 'config/join': c, 'config/joinOn': true }); UI.join = null;
+}
+function vAdmin() {
+  if (!isAdmin()) return '<h1>หน้านี้สำหรับผู้ดูแล</h1>';
+  if (!DB.config) return '<p class="muted">กำลังโหลด…</p>';
+  const cur = DB.config.join || ''; UI.join ??= { code: cur };
+  return `<h1>รหัสเข้าร่วม</h1><p class="muted" style="margin-bottom:14px">คนที่จะสมัครต้องใส่รหัสนี้ คนนอกที่ได้ลิงก์ไปจะสมัครไม่ได้ สมาชิกเดิมไม่กระทบ</p>
+    <form class="panel" data-s="join" novalidate style="margin-bottom:26px">${cur ? '' : '<p class="err" style="margin:0 0 12px">ยังไม่ได้ตั้งรหัสเข้าร่วม ตอนนี้ใครมีลิงก์ก็สมัครได้</p>'}<div class="joinrow"><label class="f" style="margin:0">รหัสเข้าร่วม 6–30 ตัว<input data-f="join.code" maxlength="30" autocomplete="off" value="${esc(UI.join.code)}"></label><button class="btn pri">บันทึกรหัส</button></div></form>
+    <h1>สมาชิก (${active().length})</h1><p class="muted" style="margin-bottom:14px">คนที่ลืมรหัส 4 หลัก ให้ผู้ดูแลตั้งรหัสใหม่ให้ที่นี่ ${isOwner() ? 'ผู้ดูแลที่คุณเพิ่มจะเห็นใบเบิก ปรับเรท และแก้ข้อมูลสมาชิกได้' : 'การเพิ่มหรือถอดผู้ดูแลเป็นของผู้ดูแลหลักเท่านั้น'}</p><section class="panel">${active().map(i => `<div class="row"><div><b>${esc(full(i))}</b> ${i === DB.admin ? '<span class="tag b">ผู้ดูแลหลัก</span>' : DB.admins?.[i] === true ? '<span class="tag b">ผู้ดูแล</span>' : ''}<p class="muted">${posOf(i)} · รหัสเงินเดือน <span class="num">${esc(DB.private?.[i]?.code || '-')}</span></p></div>
+    ${isOwner() && i !== meId ? btn('role', DB.admins?.[i] === true ? 'ถอดผู้ดูแล' : 'ตั้งเป็นผู้ดูแล', 'sm', { i }) : ''}${canEdit(i) ? btn('edit', 'แก้ข้อมูล', 'sm', { i }) : ''}${canEdit(i) || i === meId ? btn('pin', 'ตั้งรหัสใหม่', 'sm', { i }) : ''}${i !== meId && canEdit(i) ? btn('ban', 'ลบสมาชิก', 'sm dan', { i }) : ''}</div>`).join('')}</section>`;
+}
+const VIEWS = { duty: vDuty, calendar: vCalendar, report: vReport, claim: vClaim, admin: vAdmin };
+function render() {
+  head(); document.body.dataset.r = meId ? route() : '';
+  const app = $('#app');
+  if (bootError) { app.innerHTML = `<h1>เชื่อมต่อไม่ได้</h1><p class="err">${esc(bootError)}</p>`; return; }
+  if (!BE) return;
+  if (!meId) { app.innerHTML = vGate(); return; }
+  if (!me() || DB.admin === null || !DB.duties) { app.innerHTML = '<p class="muted">กำลังโหลด…</p>'; return; }
+  const y = scrollY; app.innerHTML = (VIEWS[route()] || vDuty)(); scrollTo(0, y);
+}
+/* ไม่วาดใหม่ทับช่องที่กำลังพิมพ์ */
+const changed = () => { const a = document.activeElement; if (!busy && !(me() && a?.matches('#app input, #app form select'))) render(); };
+
+/* ---------- ปุ่มและฟอร์ม ---------- */
+async function act(fn, ok) {
+  if (busy) return; busy = true;
+  try { const msg = await fn(); if (msg) toast(msg, true); else if (msg !== null) toast(ok); }
+  catch (e) { console.error(e); toast(problem(e), true); }
+  busy = false; render();
+}
+const setPin = (i, title) => act(async () => {
+  const p = await ask({ title, body: 'ใช้รหัสนี้ตอนเข้าสู่ระบบครั้งต่อไป', ok: 'บันทึกรหัส', pin: true });
+  if (!p) return null; if (!okPin(p)) return PIN_MSG;
+  await BE.update({ ['pins/' + i]: await hash(i, p), ['tries/' + i]: null });
+}, 'เปลี่ยนรหัสแล้ว');
+function setMonth(m) { UI.month = m; UI.day = UI.month === today().slice(0, 7) ? today() : UI.month + '-01'; UI.rate = null; render(); }
+const ACT = {
+  theme() { const t = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'; document.documentElement.dataset.theme = t; store(localStorage, 'duty-theme', t); head(); },
+  logout,
+  xlsx: () => act(downloadClaim, 'โหลดฟอร์มแล้ว'),
+  csv() { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csvText()], { type: 'text/csv' })); a.download = `เวร-${UI.month}.csv`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); },
+  tab(x) { UI.tab = x.v; UI.err = ''; render(); },
+  month(x) { setMonth(addMonth(UI.month, +x.n)); },
+  day(x) { UI.day = x.d; render(); $(`[data-a=day][data-d="${x.d}"]`)?.focus({ preventScroll: true }); if (innerWidth <= 800) $('.home').lastElementChild.scrollIntoView({ block: 'nearest' }); },
+  sign: x => act(async () => {
+    const s = SHIFTS.find(s => s.id === x.k);
+    return await ask({ title: `ลงชื่อ ${s.name}?`, body: `${full(meId)} · ${s.text} บันทึกแล้วแก้เองไม่ได้`, ok: 'ยืนยันลงชื่อ' }) ? sign(s) : null;
+  }, 'ลงชื่อเรียบร้อย'),
+  remove: x => act(async () => await ask({ title: `ลบการลงชื่อของ ${full(DB.duties[x.d][x.k][x.i].mid)}?`, body: `${SHIFTS.find(s => s.id === x.k).name} ${dayText(x.d)} ลบแล้วกู้คืนไม่ได้`, ok: 'ลบการลงชื่อ', danger: true }) ? BE.update({ [`duties/${dayNo(x.d)}/${x.k}/${x.i}`]: null }) : null, 'ลบการลงชื่อแล้ว'),
+  mypin: () => setPin(meId, 'เปลี่ยนรหัส 4 หลัก'),
+  role: x => { const on = DB.admins?.[x.i] !== true; return act(async () => {
+    if (!await ask({ title: `${on ? 'ตั้ง' : 'ถอด'} ${full(x.i)} ${on ? 'เป็น' : 'จากการเป็น'}ผู้ดูแล?`, body: on ? 'คนนี้จะเห็นรหัสเงินเดือนและใบเบิกของทุกคน ปรับเรท ลงเวรแทน ลบเวร และแก้ข้อมูลสมาชิกได้' : 'คนนี้จะกลับเป็นสมาชิกธรรมดา เวรที่ลงไว้ไม่หาย', ok: on ? 'ตั้งเป็นผู้ดูแล' : 'ถอดผู้ดูแล', danger: !on })) return null;
+    try { await BE.update({ ['admins/' + x.i]: on || null }); } catch (e) { if (denied(e)) return 'ทำไม่สำเร็จ ต้อง Publish กฎชุดใหม่ใน Firebase ก่อน'; throw e; }
+  }, on ? 'ตั้งเป็นผู้ดูแลแล้ว' : 'ถอดผู้ดูแลแล้ว'); },
+  edit: x => act(() => editMember(x.i), 'บันทึกข้อมูลแล้ว'),
+  pin: x => setPin(x.i, `ตั้งรหัสใหม่ให้ ${full(x.i)}`),
+  ban: x => act(async () => {
+    if (!await ask({ title: `ลบ ${full(x.i)}?`, body: 'คนนี้จะเข้าใช้งานไม่ได้ ประวัติเวรเดิมยังอยู่ และใช้รหัสเงินเดือนเดิมสมัครใหม่ได้', ok: 'ลบสมาชิก', danger: true })) return null;
+    const c = DB.private?.[x.i]?.code, u = { [`members/${x.i}/off`]: true }; if (c) u['codes/' + c] = null; if (DB.admins?.[x.i]) u['admins/' + x.i] = null;
+    await BE.update(u);
+  }, 'ลบสมาชิกแล้ว'),
+};
+async function gate(fn) {
+  if (busy) return; busy = true; UI.err = '';
+  try { UI.err = await fn() || ''; } catch (e) { console.error(e); UI.err = problem(e); }
+  busy = false; render();
+}
+document.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (b) ACT[b.dataset.a](b.dataset); });
+document.addEventListener('submit', e => { const k = e.target.dataset.s; if (!k) return; e.preventDefault(); if (k === 'fill') act(fillFor, 'ลงเวรให้แล้ว'); else if (k === 'rate') act(saveRates, 'บันทึกเรทแล้ว'); else if (k === 'join') act(saveJoin, 'บันทึกรหัสเข้าร่วมแล้ว'); else gate(k === 'reg' ? register : login); });
+document.addEventListener('input', e => { const p = e.target.dataset.f; if (!p) return; const [a, b] = p.split('.'); UI[a][b] = e.target.value; if (e.target.dataset.r) { render(); $(`[data-f="${p}"]`).focus(); } });
+document.addEventListener('change', e => { if (e.target.id === 'pick-month') { setMonth(e.target.value); $('#pick-month').focus(); } });
+addEventListener('hashchange', () => { UI.rate = UI.join = null; render(); scrollTo(0, 0); });
+/* ไม่ได้แตะ 15 นาที ออกจากระบบให้เอง สำหรับเครื่องที่ใช้ร่วมกัน */
+const IDLE_MS = 15 * 6e4; let lastUse = Date.now();
+for (const ev of ['pointerdown', 'keydown']) addEventListener(ev, () => { lastUse = Date.now(); }, true);
+let lastMin = minute();
+setInterval(() => {
+  if (meId && Date.now() - lastUse > IDLE_MS) { $('#dlg').close(''); logout(); toast('ออกจากระบบแล้ว เพราะไม่มีการใช้งาน 15 นาที'); return; }
+  if (minute() !== lastMin) { lastMin = minute(); if (meId) changed(); } }, 1000);
+
+(async () => {
+  head();
+  try {
+    BE = FIREBASE_CONFIG ? await firebaseBackend(FIREBASE_CONFIG) : localBackend();
+    await loadJoin();
+    /* โหลดหน้าใหม่ยังอยู่ในระบบ แต่ปิดแท็บแล้วต้องใส่รหัสอีกครั้ง */
+    if (store(sessionStorage, 'duty-in')) { const s = await BE.get('sessions/' + BE.uid); if (s?.mid) enter(s.mid, s.code); }
+  } catch (e) { console.error(e); bootError = 'เช็คอินเทอร์เน็ต หรือการตั้งค่า Firebase ใน index.html แล้วโหลดหน้าใหม่'; }
+  render();
+})();
+</script>
+</body>
+</html>
