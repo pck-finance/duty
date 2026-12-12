@@ -30,10 +30,10 @@ const FIREBASE_CONFIG = {
 <style>
 :root{--bg:#e9eef6;--surface:#fff;--soft:#f4f7fb;--text:#14203a;--muted:#566179;--line:#d3dbe8;--navy:#12234a;
   --blue:#1f4391;--blue-soft:#e8eefb;--gold:#e9b93a;--green:#0b6b4c;--green-soft:#e3f4ec;--red:#a8380f;--red-soft:#fdeee6;
-  --c0:#9a5b06;--c1:#2766bb;--c2:#6b4fb3;--c3:#13766a;--pip:#fff;color-scheme:light}
+  --c0:#9a5b06;--c1:#2766bb;--c2:#6b4fb3;--c3:#13766a;--c4:#b03a5b;--pip:#fff;color-scheme:light}
 :root[data-theme=dark]{--bg:#0c1325;--surface:#172039;--soft:#1e2946;--text:#e7ebf5;--muted:#a6b0c8;--line:#303c5e;--navy:#0a1023;
   --blue:#8eacf5;--blue-soft:#22325f;--green:#86dfba;--green-soft:#143529;--red:#ffb08c;--red-soft:#3a2015;
-  --c0:#eaa544;--c1:#6ba4ee;--c2:#a996ea;--c3:#4dbda9;--pip:#0c1325;color-scheme:dark}
+  --c0:#eaa544;--c1:#6ba4ee;--c2:#a996ea;--c3:#4dbda9;--c4:#ef8aa5;--pip:#0c1325;color-scheme:dark}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--text);font:16px/1.55 Sarabun,"Leelawadee UI",Tahoma,sans-serif}
 button,input,select{font:inherit;color:inherit}
@@ -56,7 +56,7 @@ nav a.on{color:#fff;font-weight:600;border-color:var(--gold)}
 .demo{background:#f7e3a8;color:#4b3800;font-size:14px;padding:7px 0}
 .panel{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:18px}
 .btn{border:1px solid var(--line);background:var(--surface);border-radius:9px;min-height:44px;padding:0 16px;font-weight:600;cursor:pointer}
-.btn:hover{background:var(--soft)}.btn:disabled{opacity:.5;cursor:default}
+a.btn{display:inline-flex;align-items:center;color:inherit;text-decoration:none}.btn:hover{background:var(--soft)}.btn:disabled{opacity:.5;cursor:default}
 .btn.pri{background:#1f4391;border-color:#1f4391;color:#fff}.btn.pri:hover{background:#18367a}
 .btn.ok{background:#0b6b4c;border-color:#0b6b4c;color:#fff}.btn.ok:hover{background:#08563d}
 .btn.dan{color:var(--red)}.btn.sm{min-height:38px;padding:0 12px;font-size:15px}
@@ -109,12 +109,12 @@ dialog::backdrop{background:#0a1023a8}dialog .acts{justify-content:flex-end;marg
 .pips{display:flex;flex-wrap:wrap;gap:3px}.pips i{font-style:normal;font-size:13px;line-height:18px;min-width:18px;padding:0 4px;text-align:center;border-radius:5px;color:var(--pip);background:var(--c);font-weight:700}
 .legend i{width:13px;height:13px;border-radius:4px;background:var(--c)}.shift h3::before{content:"";display:inline-block;width:11px;height:11px;border-radius:3px;background:var(--c);margin-right:8px}
 body[data-r=claim] .wrap{max-width:1560px}
-.rates{display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) auto;gap:12px;align-items:end}.rates label.f{margin:0}.rates .btn{min-height:46px}
+.rates{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;align-items:end}.rates label.f{margin:0}.rates .btn{min-height:46px;grid-column:1/-1;justify-self:start}
 #pick-month{width:auto;min-width:230px;font-weight:600}body[data-r=claim] .mhead{flex-wrap:wrap}.fill{border-top:1px solid var(--line);margin-top:16px;padding-top:16px}.joinrow{display:grid;grid-template-columns:minmax(0,340px) auto;gap:12px;align-items:end;justify-content:start}.joinrow .btn{min-height:46px}.warn{background:#f7e3a8;color:#4b3800;border-radius:10px;padding:12px 16px;margin-bottom:14px}.warn ul{margin:4px 0 0;padding-left:20px}
 .claim{font-size:15px}.claim th,.claim td{padding:7px 4px;border:1px solid var(--line);text-align:center}.claim th{font-weight:600}
-.claim .l{text-align:left;padding:7px 10px}.claim .r{text-align:right;padding:7px 10px}.claim .d{min-width:27px}.claim .smc{font-size:12px}.claim .none{background:var(--soft)}
+.claim .l{text-align:left;padding:7px 10px}.claim .r{text-align:right;padding:7px 10px}.claim .d{min-width:27px}.claim .nm,.claim .l{white-space:nowrap}.claim .nm+.nm{border-left-color:transparent}.claim .smc{font-size:12px}.claim .none{background:var(--soft)}
 .claim tfoot td{font-weight:700}.formhead{text-align:center;margin-bottom:14px}
-@media(max-width:800px){.rates{grid-template-columns:1fr 1fr}.rates .btn{grid-column:1/-1}}
+@media(max-width:640px){.rates{grid-template-columns:1fr}.rates .btn{justify-self:stretch}}
 @media(max-width:640px){.cards{grid-template-columns:1fr}}
 @media(max-width:800px){.home{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:560px){#pick-month{flex:1 1 100%}body[data-r=claim] .mhead .btn{flex:1}.wrap{padding:0 12px}.panel{padding:14px}.brand span{display:none}.day{min-height:62px;padding:5px 4px}.day.today b span{padding:0 3px}.cal{gap:3px}
@@ -126,7 +126,9 @@ body[data-r=claim] .wrap{max-width:1560px}
 <main id="app" class="wrap"><p class="muted">กำลังเชื่อมต่อ…</p></main>
 <dialog id="dlg"></dialog>
 <div id="toast" role="status" aria-live="polite"></div>
-<script id="form-template" type="text/plain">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</script>
+<script id="form1-template" type="text/plain">H4sIAAAAAAACCu1d+28bR37/Vxb86Q535L75gqzD8mXLlmxFkuVHVQSj5ZCcaB+82aFExTCQRwEnLXpF0aRtkl7Qa5Bz2+BaX5LD0UD6vxCX9or2CuRf6M3sk8NZmaIpxwoiGBL3M9/XfOf7nZmdGY4fFP6k6XsEeuTVvdMhDP60NHadQr2w9pOx60jHEAfI964cFNSSclCQoGf7XeT1rxwUbu91itWDghQQ4HWB43vwykHhFAYHhZ+sH+ADb42Jk8au4wVXDgoDQoZ1WQ7sAXRBUPKH0Bu7Ts/HLiBBycd9eQjsI9CHsqYoZdkObSoSKuSgsL7Wgj0wcojUHhPoRTZh6AQHBSmyn+q7clAAw6GDbECQ78nHXpfTVIy0lDB0GE0wQMPgR2PXOSjIYi2s7AwlMe+tY4gx6kJpG2ByE7iUTh478omPjw59/6j0LEECa/1eD9mw69sjF3qkFAwxBN1gACFxnRL7W3IB8n60iA2MPJDZH3XlxiQanmkLGUAXhr9XYQYT9EylATl1YLD6JmBin619ADDs7hKMvP4FGJGVntgis/xbL/y48CrNE5lGfLCSxN7Jps6yCT6TfzTBs1KljS5N742uelCQIg89W37opFbkJIEajoLKBrgPCU1yPk+pB2cqSj3JUa3Em7HAczhypvnDetJe4KAQyqjj1bgrkefaCwl0AT4aDYu27w4BQYfIQeSUiT0oSK5d3+h7PgaHDnXAWDWlMZbGuCyNsapIY6wl2saqOa/ORTb2A79HSrbvRqbP+UFVZFWddcUYLyvLkDE8RrRZM8LKy0orJ9LKGXGq8vzyVCUjUFtWnpnI02gy9pAD98OglsBwGHVlY9pvOSAg7S4ikKZohQL+CeQgPBo2Rsihj1qlpmssneJA38ZSNxxm92jXvZ/mjmZoWpnRjnE9tmebYAnD443WJgjILjimhtAqx50h6yqqrz6olpuWWdarxXalqRWNqmYUrappFPVKq6m0Kzr9/ZC6Cpfrtg9GZBBppnKvHBSMiqhwC4zTMlWpj1A3Y8cDJfopCn7FPw9ZjWjN9xE8CVJH0EdpfAd5Xf/kykGhqGq0Xqc8cMKe76AuGVB/1hQjRa9B1B9Q61WzwojHWKM2UtssTTMNXTeLFUupFY2a2ik22qpZrKrVSqPVqrR1qxnaJmeMC2cJ0V/JCxt+OnlnOvn1dPLe9Okb08nj6eQT2qNRCuZ9nTZ5HaV9NpUZC7KBY29jif5hxKpmVjTzoCD1Ro7TBI59y9v0ASthjHBMNgPC/kojjGhNGma1oeg1rWh01E7RUGtKsdEoG0Wz1dHNitpqts3OwzQLqKresolQlRk7BGSEw5lnKK9Of3ciOAEjuthPMyrqO60wlhcg7ewvTLrZ3nv1Tmdxcmur0bLOw2Ht7Fj39tp3EzWy0AMyHM+2Uks1aoretoq63jSKRqVTKVY7ilnUjYrRNI1GW1UqmVZyTuzjJRtJM5JhuJkdbKKcZY1GxdejcVkKIMl0M2GlmPlyHG2JwGiYD+dM2cH+Us6f9NXOn8LpbnbelJ1XyzlGaKs1gk34szbMv1DIL2Y6mbzzZK3JedXKM8lYcQtl3wVmGmr+FSRvisv7cyVBD+pMYJT9YKHqdjE4QV6fm+NGndYt5guJzSEkTVEqUlGiU0CaC5GytgOpnwIK2A7etRntLP8cZ/dIpX+C06DpYOkYOLRN2WC7B8ckmgA1HTqvDMf30JEJo0Py+Gd4O+wn5o2Yukca48X9w5RZ7Ri1SivVooVaBJTtdrvZVlOZjATYNvQim2aojU5VbSRyM2ThR4H8pmIqBseR0aHPc9QajYZZm+XQUw5jnqOqlA1Lm+UwUg5TUI+G1WyWZznMlKM8z9Gp1MoGx8HIBg7yjubpaSunbZUQ9XznmpihqihKNQmMlE7OxGEowSOLRaULXvNxx/cIa3xAkCfRpbEesClXE7iHGAGmENQhyJZFoB0IQKpfCmyMhrSLuD4ENL8yZN989atvvvpC+uarJ1+/9eXXb/3267ff/vqtfxcyXwNef5b5D4//+v9+/ob0v1/84x/eez+PJ5jl+a9/+4v//I+/ySMms8S//9sn//3lk9///c/+57P3hCwWBoezLHvIhYF0E55IO75LaytSBA/x+bn2BgBxXGDgu0BI3CYDjvjmKXDEtA3IO3YfI68rJr46eo2zfXeARwQJiW8MXI54y/edho9zqniDaZ2p4sjr5xmCR7O0OwAci+1ozoVBezQcQBeJRTcHkDN72wEeAX3oQSLRUv8IQiHrPYQ4v2/F803pHpIaAOW4ag8dkjzGa8gFDjgFeWHB+WxrX2r4jlhNCx7z1MDrA0csGjqci6+CEQFuTg0AW3XMUG8CMhAbvXuKba5BAoKB14eOL7W7MAjEfLfwKWf+DeCgvBDZck5dnhoTdCSm3gS+P0vd8o+aA+AOc+qAvMEs/UZw5PsOkLZ9kmOQz2caRXwHAe+M0NhHkJy/u7iN+oO8gKJlIyxOK+jz+X3q9AD04rFmZpxwkXfmoOGgQ4y+HzSeNWhYGOWk4PxQkU/7nRggWmDkbUOaWd+PD9+PD9+PD0uND/l9xIWNCulAIGffOpgod8FXkB5ynF263MMWzEA98B3U7SDHYQ9MRPoGNBw0HRyrn6HsY8A+S9gndxAZ7A4AW/1QQy39IBLfD6ShH4SL/WdoYC/7yCMRaiZv5KAeALLld6MCfeZdPRHGnvrBjELdZJSLK9Urz69UjUgX16qaeVrNs7XKGS87yJMAW8FRy1pkghTYwIHpirycNtoFNWAwAF0Yt6CaUy1VX9iZ1YV8mdVa059f64JNOKPWyFVrrqgNlfk2lOeT2fFmnyS6AVUz2UaNDYZ/nDj1HED7MdsdUqkB6wqB06ergTaJq7ZAlzDngrwwVpV8F8woGuKAtEAwiPhYWbII5mXqo5kG881qKyQ/h0V6VX05LJL5EIC9HrRJDpI+RmX+iEC8O+ieSIfOCO+w7TwjisQuYvurWvJIlz9NIw5UrheJ82duAS7OLOAMByDu6arZCAlZ2OfEHvaUMVXOqcfy1dIvoFrm99WKJxk29KDeZS+jwIUYSDSS//iW6WMy8PsYDAfI7mCfvuZRIuwTyQEkOiPgsM0KZjc8zvaFoayw8+wPyA7qSxj12V4ShnCbJDVfSKyqzYzzscio30oqEAzDv4fwGDp7LP/L1CcHBWmQ9k6Rexgt36yyKC8P+53LMDMzlCWnKxmFxnnnSEZ2cMkOOrXnN2aJ4V7L84FmLj7cDwEZSPQXHRYQth2Yzs/3/B1oEykzE5Zo0BarcfpmCg5pHarZ6lKhL2K6l2mgqvLCps7ZhtBzG0JRLrIhzJx2MJ/RDPJ8msuZVzf2NLfl6R++Bm0SHWkOwlW+McGgGW9BbQZETlmj3d90R38l+75M3C47TLS6A44XcSDRALY0VstYk8Y4cxbRAPaSp1SUmlyTgZ2RVX6e83mKdhEnG9fX6GpAINn+yCPR6T1W6fqR5594dM0giJO9xxYQgtfj+bnBApauGsT7wz7uIkBXvlmJPQA4gHGma1q0qxuK4YRVVyhr3rC9a9IuwOBw5G3v3mCFPeAi5zQWNy/sUM4I1JTnFziSL8DCCxG6IoHsT8COkjppfMWnS531tSEgBGKPjS3R5+ggjOd7MBLFKJ9F38fgVKWvqikL+xPQY5e4C3GqX2WRHKLraw7s0R4Q0wmbvL5G/CE7qUmI78rra10E+r4HnPCEZMixAKfEujw2l0Qsw2zf8bGEvC4cszfyshGfuqTkz9azsEBKHNm0MA+jZhVYmIX4w3N4aRnr5Ys0SP5OuOgFWX9Zg/nlysaL7iHk75ajXopAlS9hokUf6Kl7GL0r3O1lBj92MroneSO344ZH9+l0ng7U6QNynOQhFLeRWUbOyg21ZBXoz6lBGvcyys6Qoy0sh359xTml89jQAeGz5aC+R1+UkhfZGJAGPkav+x5hMxp6MhBGqyXj3pkm6S+fSct7aXnvmwtUtcHIv8XKn9fIs91R/tbdQd/QCbJX6aLay9KOZ3lXVVZh5UsU7Mu148W7KLch6Uj5wtNxGROXdK3xUvQi527E5UP6BapSLsNQ8XK54wVXXruso1f5shquX1bDjctqeOWyGl69rIarL0u/b16G+a/57U3uvqW3rSUDNRhg5B3t+R2Uzutf3jegaFa6aqNfyHR/5Vab36rRcrSMlVk149bMEjy9EOOj6eTN6eT96eTLWdsPR8ghyBOumQXra91xZrksLCd0C5rTyo5eRZekJMXslH78sAW7aOTWUrptdOyTmC592KSrkmo572qNdqNSa7U7WrGqNKpFQ4dmsWY2WkXTaDZarU5N0ZTmw+x2+PNshof71+trY9WoBw6yIY6qHVVhN8XoGfb0KaxE5t6GTA1qWlmxTFUpdnRFLRplUC1Wy7pZ7Jiq1iobjbbZMR+u+HIhWgWzTpALHeTB2UrsZdHo22BnVSW9giI9KhEfxeC/s7+aExnBao5iZLdUpZGHfjqCzZld1gCtr5H16eRDdnfMX04nfz6d/GY6+WQ6+Xw6+Sf2+Nvp03emk19NJ/8wnTydPn2X5dVfTSdfxlzvs8+PGMsH7AKad+PPb7IPn7B/v2aP/8KQP2M31Hw+nfyC3VbzzvTpIybtI6brMVP9AVP6ZnydzaexqM+ZVbHkp2+yoieM5teM6zPGPqGWzNFLzFymmBrxxXTyr5SNan00nfwdrfzTd373xi/n/zE1jzJqziJO/pVKv3vjl2syCx2UuvtTpvo9JurD+eJnuv9nee4XynrCZD2Z9eRZjchL+UFc+dSeH55d74zbPmPyH7MPH8SxsXpFM17P0fpzJpK6VmYR8SkNEwr9Is8imoX1YBh+Y2eIYQDxMT1CJqU/P4ibecaCuTgo/XC+bd6nYUAjODSSBuF5q7qcved26MUYXyrNisVn1CBpIXmhdlzYguhn+vQtliuPppOPWbp8zjLjcyb84ziNwkwMOy2mlwWWFN+99Yg543HmHq6PWSh/wmRN2IffSGGdMasu3sbiI0Lsq2DnOtLDRNGG+Shj7RfMivdoNlHLP5jTvSq9uYH34IHre2Tw8KE0nXxcmk7+uSQ9eHAKAWbIu3H/82Feh1qaPn2b9besNvTDY655S6WsnKSGLKrkIGAj9QCC7squggxWfFTyMtwFyY5e0tsg6dlL/WIOX672HsjV3LOYiNOf/xpI5jYc3/1X7jQ0o6opRbPWMYtGRSsXrVq1Waxp7aZqaErZLNPLEKNr/miSDUEf7kJye7iNpR4ie/426MP0PSmh6yI3vBlZwpBesmepdWsjOnvHiLL3CLIbDgk43IUOtEn8lUIpewFi/KK0vhYwInbjpE3QMWxCx2EKaMr8NNaWMYeyZz/HWjssDtNrJpu+E9+eqJeqpmmUqxUzfXHayV6jWC2xovAIbPe0Ben3N9gbWUkPD6L69Fih7TuSi6Lb5CSXXRLJahbpMUuqoZTZt+ficx202B4FxHdjY9RYYCRKS0RpGVGqXjI0s1JVzylNT6TpWWlm1gOxNP2Z0oxUmpERp+dIm7XETJnNDLOmLGeLXk59XtarC9ojhy3HIqQFCFhfw/6JFC8oBEPAOly1zkxkwaCVS1peMBhsWYCxNxk/5a1Ep/zZfXzH68qafEz1xoStLKEco20h2hGiV4XoNSG6IUSvC9EbQnRTiG4J0ZtC9JYQ3RairwjRHSG6K0T3hOhtIbovRO8I0btC9J4QvS9ELUsMN8RwUwyL48cSB5AljiBLHEKWOIasJIi0MKTVJKRl7J+kKaTNp1BOF5qI1mLJxmzWqHzaNLKUiWlNIdoSom0h2hGiV4XoNSG6IUSvC9EbQnRTiG4J0ZtC9JYQ3RairwjRHSG6K0T3hOhtIbovRO8I0btC9J4QvS9ELUsMi6PHEoePJY4fSxxAljiCLHEIWeIYsvggmk0sfT6xgpnhP5zsxLtqz8g5PWavcjnHp1xMqCmzhBpH2EwI1WwWxqghFt/mynmpHa5c58qvcuUGV36NKze58g2uvMyVX+fKK1z5Da68ypVvcuU1rnyL9w/f5d3kCXgP3uIJeBdu8wS8D1/hCXgn7vAEvBd3eQLejXs8Ae/H2zwB78h9noD35B0+knhP3uUJeE/e4wl4T97nCXhPWhZPwbvSavAUvC+tJk/BO9Pik0rjvWnNpRXvTotPLI33p8Wnls471OKTS+c9am3kdTN6zuzBOP/swYhV1DL9TiNGo68HRn1UgurZPipGzexEQQR2ROBVEXhNBG6IwOsi8IYI3BSBWyLwpgi8JQK3ReArInBHBO6KwD0ReFsE7ovAOyLwrgi8JwLvi0DLEqINIdoUosIosYRhYgnjxBIGiiWMFGuDi2qWJYUfF3q+T+gCYzLbVpeYbicT/KzKhhhupnB5ZnYthNtiuCOGr4rha2J4QwxfF8M3xPCmGN4SwzfF8C0xvC2GXxHDO2J4VwzvieHbYnhfDN8Rw3fF8D0xfF8MW1YO3sjBcwLLyoksKye0rJzYsnKCy8qJLmsuvLjX2vO/1za1eD6vzw5+c/OrPEIz7x1bX8IYXayjPGeMnrOIxc8hdmcoM6EqhG+L4X0xfEcM3xXD98TwfTFsWTzOeddYwruG2LuVOe8aOd6tzXnXEHvXEHvXEHvXEHvXEHvXEHvXEHvXyPGucaZ3zXN7d0czhUt/YnhPDN8Ww/ti+I4YviuG74nh+2LYsng8Ht0JQOxgj5xZmnYh7rMNkPRIWJW6JsGj3ZcdTa+HkS2LCo162DDCQrMe2iQotDb0OpuNCMqaap2tForY9LolZmro9aa4xNLqbAmEOiSt9fracOB7kCD6X0clRwjV6JJTdkVE0/eO4//vRw73r7YA7iMvkOiBPxZObBsAR3s7SomFHfGH7MFkRxDpd2nDBX2amXQnl50xDIvpvCt9lJNNstEw3CLLbFCEQLKPRJdNhmAI8S56HUYHHH2MoEfYlio9lAi8bmCDIf2fbNLTiq0hCm9lyhy8zmDy+lpoYodZJrEDj/RSpqjm6ZnDZCt5vfDw/wHi3iDr43UAAA==</script>
+<script id="form3-template" type="text/plain">H4sIAAAAAAACCu1cfW8jN3r/KgMF6B+9SPOut/Mqtd5ut9lNDNvZXFAVC3pEaRhzhgqHsuUsDGRzB3TRAgWKJm2ToMX1gjbFBWnTJMUpQPpdhKa9oncH5Cv0yHnjjEa2bMu768sKhqXhPC+/5yEf8iGHw4elP+kQn0GfPdg/mcDgTyszD5eapa2XZh5WjiANEPFvDUp6RRuUFOg7ZIj88a1B6bX9frk+KCkBA/4QYOLDW4PSCQwGpZdaAzrwt4Q4ZeZhP7g1KLmMTZqqGjgu9EBQIRPozzw8ItQDLKgQOlYnwDkEY6gamlZVnRBTmXEhg1JrqwtHYIqZ0psx6EeYKMTBoKRE+Lm+W4MSmEwwcgBDxFeP/GFOUznSUqEQC5rARZPgBzMPD0pqsRZx7wwlMe+rR5BSNITKDqDsFeBxOnWG1WNCDw8IOaycJ6gALRmNkAOHxJl60GeVYEIhGAYuhMzDFfFd8QDyf7AOBkEeqOJL3ziYRMO5WJgLPRj+3wQMIehcpQE7wTDYfBUIsedrdwGFwz1GkT++BhCy9ASLKuKvVXqx9IDHicpbfLCRwN6VQ+eyAZ6JPx7gslTlzpCH952hPigpkYfOlx86qRs5qUBNjoLLBnQMGQ/yfJxyD2YM5Z7MUW3Em7HACzgyU/2hnbwXGJRCGU26GXcl8jxnLYEeoIfTSdkh3gQwdIAwYidC7KCkeE7zztgnFBxg7oCZbiszqsxoVZlRXVNm1Ei0zXR7WZ2HHEoCMmIVh3gR9CU/6Jqq61lXzOhlZVkqhUeIV6skrHpZadVEWlUSp2tXl6drkkDjsvLsRJ7Bg3GEMLwfNmoFTCZRVzbj/RYGAesNEYM8RGu8gBzDXBGdTtpThPmlUWuYhginuKHvUGUYDrP7vOu+n8aOYRlGVdDOaDPGs8OoQuHRne5dELA9cMSBcJPjzlB0FfUHD/v9um1b2nbZ7NS0slW3tPJ237DLet3UOl1D77c79il3Fa02HQKmzI00c7m3BiWrVnTzHpil93StOUVDCcdDLfqUC/7Fn1NhEbf8PoLHQeoIfqnMXkf+kBzfGpTKusHtOskXHIvr19GQudyfDc1KS29DNHY5et2uCeIZNThGjq1rdvVO1bDLvW7NLFvdrl7e1hu1sq53zJ7Ra3esei3Epkrgwiwh+lb8sOIX818s5h8v5vPF/KPF/OeL+WeL+Xu8U+NEogJ4+NImSrttLjaW5QDs7FCFfwli3bBrhj0oKaMpxh2AnVf9uwSIO4IRztjdgIlvZUoRN6Zt19ua2TDKVl/vly29oZXb7apVtrt9067p3U7P7p+mgcBVjS4bC3VVsEPApjRMPkN5Tf6/HxUnhRFd7KqMiuZuN2zOa5D2769Nere3/+D1/vrk2/fa3e2LcGzv7m6/sd/7caJGLfSACmfZWurqVkMze9tl0+xYZavWr5Xrfc0um1bN6thWu6drNamW8LFzdMlKMqxkJO7I400UtqLSuPhmNDQrAWRSTxMaJeCrcWtLBEYjfZg2yeP9jUyhzM2mUGHGK6dOcmqtrgBhbBaEyPllDMtzCvXJZJTJtEdGs2K2tQqSteEakqcDmYpanoWsynLz/txIowdNITCKfrCWuUMKjpE/zqW5Uaf1qvCFItIIxdC0mlJWeBbIYyFS1sOQ+yngBQ6me46gzfIvcQ4Pdf4VnAQdTJUjgHmdivF2H85YlAN1ME8twyE+dGTCiNkq/gxvX3xi3ohpeGgIXjo+SJn1vtWodVMtRqilgLLX63V6eipTkADHgX6EKUNt9et6O5ErkYU/C+R3NFuzchySDnOZo9Fut+1GlsNMOaxljrpWtbaNLIeVctgFdrS3O51qlsNOOarLHP1ao2rlOASZi5F/uEzPazmtq4RoRPDtYoa6pmn1pGGkdKrUDkMJPluvVXrgTUL7xGei8gFDvsJXx0bA4Vwd4B1QBIRC0IRAvhcVOkFBIdevBA5FE95F/PEE8PiSyL775rPvvvlS+e6bz79996tv3/3ltz/5ybfv/lsh823gj7PMv/nkr3779+8ov/7yZ7957/1VPEGW53/+9S/++z//ehUxyxL/6m8+/9+vPv/V3/3l/336XiHLNgUHWZZ95MFAeQUeK7vE49YWKYIH9OJc+y5AOS7gEg8UEveYmyN+5QTgYto2zDv2PkX+sJj4R9M3c9j3XDplqJD4ZdfLEd8jBLcJXWHiy0JrxsSpP14FhE6ztLsAHBXj6Cw1g9504kIPFYvuuDAHewcDn4Ex9CFT+F1yCGEh6xsI5fx+L843lTeQ0gZohav20QFbxXgbeQCDE7CqWeR8du++0ia4WE0XHuWpgT8GuFg0xDkX/whMGfBWWADEwqNEfRcwtxj03gl1chUSMAr8McRE6Q1hEBTzvUpPcvBfBhitaiL38ImXp6YMHRZT3wWEZKm75LDjAm+ywgbku1n6O8EhIRgoO4StAETykcZLCEbAP6Np3EeQXby7eA2N3VUNit+b0uKwgiQf3yd4BKAfjzWZccJD/pmDBkYHFD0fNM4bNLYpWhGCy0PFatrfiwGiC6b+DuSR9Xx8eD4+PB8fLjU+rO4jrm1USAcCVZ51CFHemlOQEcJ4jy/3iAUz0AwIRsM+wlhcCBHpDGjidjCN1WcoxxSI3wol7HXE3D0XiNUPPdQyDiLx40CZkCBc7z9Dg5jsI59FpXYyIwfNALB7ZBjdMDNz9USYuBoHGYWmLSjXV2rWrq5Uj0jX16rbq7TaZ2tVJS9j5CtArODoVSOCoAQOwDBdkVfTSrumCgxcMIRxDeorzNLNtZ1ZX8uXstaGeXWta1ZhRq21Uq29oTrUlutQXQ5m7GevFP4MqmGLBzUOmPwucRphwPsxx5twqYHoCgEe89VAh8WmrdElLLlgVTPWtdUuyCia0IB1QeBGfOJesgjmS/YYtiV8s1mD1CsgMuv6s4FIzTcBOBpBh60oSS+je2TKIN1zh8fKAZ7SXfE4z4pa4hCJR6xGcsmXP20rbqi5XiSOn6UFuDiyAJ64IO7p6nILCVnE7wSPuJKgqivsuLxZ5jWYZT83K04yHOhDcygmo8CDFCi8Jf9ulkkoc8mYgomLnD4lfJrHiShhCgYs2iaAxcMKgRseyX1hKCvsPMcu20VjhaKxeJZEIdxhieVridWNzDgfi4z6rcSAYBJ+H8AjiPdF/Fe5TwYlxU17p8g9gjZfrWpRXB6M+zchM7O0S6YrkkLrojmSJQ8u8qDTuDqYSwz3xiofGPb6w/0EMFfh//iwgKiDYZqf75Nd6DBFyoQV3mjL9Th8pRsH3Ia6bC4X+iTSPamC6toTS53lijBXVoSmXWdF2CvqwT6nGtTlMFelqZu4WnrkSQ7ehA6LdjUH4SrfjFHQiR9B3Q2YmrJGT3/TJ/obee4rxO2J/USb2+N4HXsSLeAoM71KDWVGpe2IFnAuuUtFa6gNFTiSrOpVtuhpxnVsbmxt+VOv77FAccjUZ3Fch4VK+CW2Klh8K0no3A4Zcpc9KP+h8sKLL7ygVTTtQfmHg0H2mt/+g7emhP2wHH699JIo/aMH5bChR4pbW3w9ItXP9Qi3Nw99cuzzVYsghjUSSxjB2/EMwRKS+LpF/ISa0CECfO1d3HFcQAMY9zWGET1XDsVcq7B6Xtj+bWUPUHAw9Xf2XhY3R8BD+CQWJwsTX4HYiIlTx8R7M3FrawIYg9QX3XL0O9pD4hMfRqIE5Xn0YwpOdD7LS1nEV8A3LdIhpFLDqHEAYWlrC8MR7zwoz3XU1hYjE7HPkTHiqa2tIQJj4gMc7i8MOWRORXQLIt9CohU6BBOqIH8IZ2LWWg1rQ+XEkZa1eQS1gLQ2CyOTGP3aPCH59diqPjvw1e+h+5+0rS5A9AY3tU3BV7+H7r+Krefhfsab2tOEr34P3f+kbX2GBtCnCV997v7LdMpDMj0IZ9SbqoBnEtSTHus2Z8FNSKyuZm30g7/EBKOllx+PchOy2UieJWtikuxLFwjj5CIUdyd9KpdljqbYEbd+Njd/Mw+f8Nlx5hphLF+3BY9cso3R2OdLRHLhDiUMOgzF69rcCbLJoQNk203rasYrs9FKP2TkGGvLyXhEL7I3XLKMCxSXUPQ28ZmYgPM94DBaF5+NrgnSOVW+pmD9GbFVX8P9SQPcMMj1Haev4bjrQrm2K62n6Mq1QdrXCpKPEleGWN0ExCtEqXXBxnb5vq92E1pM/SaAbDzlNlN7Ym2m8ewH8EUhXt4ZunYTGqeu3wiUxlOOIV27ahBdQFf1yek626zfq8xZN59IS+cPsxlyNorcurHI7ZuK3LgJ3aL5PKsPkwIlcCnyD/dJH6Vd11PP85806PpNBN24iaCvOWu6LtTGU0WtRmt80mpnbq0zKU+PhnoszoX6p8X8Z4v5F4v5T7P5ysEUYYb8uDNUC0V8tJg/WszfX8y/ypovM+fXJIPW1nAmLUeG9xnfzJUDLjYxRyeOJbfF+27xxT04RFOvkdLtoCPCYrr04i5fktarqw6p6rVrjW6vb5TrWrtetkxolxt2u1u2rU672+03NEPrnMoby66yrSzcCdbamulWM8DIgTQyOzJhLy3jb4OlV6ER0glIkgUNo6pt27pW7puaXraqoF6uV0273Ld1o1u12j27b59u+KQ+boLdZMiDGPkwa8S+XBq9V32WKelhTummw3hTY/70m83sbQw2s6kxbqtc2dRHb01hJy1pbQWotcVaIsq+XMzfW8z/fTH/cDH/28X8PxZfP95ShcUopft4Mf9UEP1i+d5jIeODxfwT/v/rdxbzP1vMv1rMP1gm/fPF/JeLrx8v5p8pZUUcAvcoDPZCjZ8s5v94tjz5FLlHorf4WDB8KBgecWxc2xf8jDlJ0GL+07j8fXH23IeLrx8J6z/4r3f+ufCvkv5ahvGRgPF55Aqu6D1uKJf8gfLwoUd85p6eKov5P1QW83+pKA8fnkBAT08LDfpSuPrjuEo+FU59LLzxc2HBFzmYlaVPEVY1CETLdSEYbuyc0WDDm3BvwkGjYlMvP2qU7+o1r2db72YPGd3MIZ6JOPPqZ4wKt9H4YMm6WdV006qWG0bXKltmlQ9zHb1c7W1rVqfXr/b7vVPRa3FZO5RvPh3DPchem+xQZYTYPtkBY5imHgndEHnhsdsKhfz4xm292TPCgV3QyGdUitMzGTjYgxg6LH5XVZEP14zzhtZWIIjEaaYOQ0ewA8VD0m3OEbwVK5PQcHb5d6y1L5pheoTprnQGp2FWxMuS4dbl4UkX8jd/RAZSMcP9tQ7h22odghUPRQcRKp44YlRgj874rFX4UabVes0WAR0OfZzAmQaMePFRoHosMhJmJMIMSZherRh1W7erxsWkmYk0U5bWqOiWdlFZViLLkmQZehEy41xpdiLNlqXZy8iM86FV0xqomnUZXoGl0RbtsBZFe+gCBlpblBwrcUIeTIDoXfXmWW2hteUIjrAFis3k0fsh4iTHo5a9pR5xVTFhWyZU49JOYWm3sLSXK1UpOU6hGxeHbqyAXstDNwqhF5Z2C0t7xlnQzYtDN1dAr+ahm4XQC0u7haU98yzo1oWhd61Ini4riQvNAh32ko4gE7RhlxY/Jj/PczG/lXWclnfcCjo9R9eJ6fjBzzKhmSPsJoQ12fC41M5yGwm38EXpxdKIEMbzqCRUG0tuEZ24WU0ckx6uzIW7yDlsk7P8ZMlh3Yjhmllk1lJcJ5RWJrALi7tpsZ0J7aRYK4ptrdhWw4oN2yeTcxqAyp3IABLTJlXq+zxIx2I8TSfcor0k5dJYHrbZpTtGs2cU3zGbPbP4jt5oCmcU3OvYzW70OksKLkxC7gE6Rn6g8IUQkUXrWubDPUCjWtcqvKkpTLhGq9TFaobYKiauxeDMs/Nwc1VFnGdNCEsv1STxmU7CtEcahMKCpInxGpqACaR76G0YrbkRiqDPQLQna0IoowDx9Zt0Tac7QeErnNIKu1SmtrZChH0BTBHLQvwNzsgP6bJKMjtolU7/H3mx00cTZgAA</script>
+<script id="form-template" type="text/plain">H4sIAAAAAAACCu1d627bSJZ+FUI/FglmLIoXyZJW0aB0sx1fY/ma1WJAU5TNNkVqSDp2OgjQmW0gmd7F7p/ubSS9aGwmyPTsDAJM+rKrvI0wTzKo4r14Sr5EtqXeCQKb/OrUqVOH3zksVrHoJ5l/qlumq5nur7ceDzTnn7NnfSNTzlR+ddY3uEea7eiWea+TEbK5TobTTNXq6ubhvU5me6s1V+xkOMdVzK5iWKZ2r5N5rDmdzK+qHbtjVog67qxvmM69TubIdQdlnnfUI62vOFlroJlnfaNn2X3FdbKWfcgPFPVYOdR4MZcr8Kpn05yLlXQy1UpD6yknhss1z1zN9G2yNcPpZDjfftzevU5GGQwMXVVc3TL5R2aXamnObyVrawaRcY70gfOLs77RyfBwK6RsTCNB3fVHmm3rXY3bUGx3TeljOf7M4E8t+/jAso6z5ykCrLV6PV3VupZ60tdMN+sMbE3pOkea5vaNLPmd7Su6+YuL2EDEHZ78EiZuTNjCuba4R1pf835Owgyi6NxGHfexoTmTvwRE7fmtHym21m27tm4eXoMRce2hLTyJv2rml5lf4zjhMeOdjw5ss7IZD5yrhnci+nB4x7VyS10c3EtdoZPhfP+cr99zUcN3EdAMJYF1K/ah5uIQp6MU+y/RUexHSmoiSTJQeAlHJi6+10+cAzoZT0fZnoy78FXp6Ya24/WOUwYDn9FnmL6G4rjNru5q+FrlMWCdahRknwxqJ7qBT0tSTiRuDTq8YfPVCj7Y0bVTJ8LxKXe2q5td6/ReJ4P9+ThxdkpOdvWue4Q9XpCKEbqo6YdH+IIWhVKhk+Fc5WAT9wjbk8t5lzXWppcR/d+c6fVu9OFfRsNXow+f4Z/DH0fDZ/j6YQlCS8xJu6xHDMU6A0WqYqgbNod/ecKynBexJ3onhlFXDHXdXLEUXw2uGPTap5cXqXGSTSZq7ZuNW2mycesl2Xi8xrM5zzBCnKwR5DYTtyF9G+NvJo2Fd9q4NYwbPMskecJXKH4HSlyo9I2PlVppf06E9EqZKPQzo3Kh7nZt5VQ3D6nc6meHdeILzHxfddPQsFccDKiG3VZJe770in5ga/Eq3WMB/3Lsw4O6YXOPFANnNfLP80woYriAZIv8CyR9ke6xeL5O0dMpnq+TiCiqqpmQBUIRSTkpkI6JeYeQJVKhhKgasTakdA0kSU26DSmqIadrFJs5iW5Djmrk0zXqpVI98k9MzDssQDVEQWgmaxCxI0M3j+Er0AzlQ6GeZSzCFfJ5ARVrQYVIjo8Ry9NgukmaxRnWVz6x7JZluuSCK65ucvgZqqeoWBLZuuLFoFLWlHhJQ/tE2Tnh2orp+OWqM66cp5rq6+aNtRs1xcfdQZzTj5/ohtHGt4oVh5jlWIbebemGQU6IWOT+wVHdsIMmkpI3WI1PW22YyTMOj4QKUh7nQlUZ3OtkeoaCbwZqf4DTu2MedjKcYhzilKm6tseLge24DcU58tsnTfoO7+uuZvvhb/582uBp12m9nqa6DCQ6XXFcTwlYOnlhHrLs4LA1k+Sl7eYTIckDN03r4BNNdf2JF8fLEGeurdSDnBd6jVT1RwupgcVEhguO407kQUy1Tkw8/BFxayem/psTrR5A85jHjl6tkKbKzsDLcwNbczT7Ec7io+Hnow8vRsPvR8OvRsN35Gnk2Wj49Wj4cjT8r9Hww+jD70bDb0bD/yDPJ69Gw/dE8sfR8Dmp9XI0/JLIeMfPyMEb8v89Of0fgnw7Gv6eHLwiP9/idoffkePX5PnnxejDc1L6DbHnOyL/kpj0jAh8R2p5yr8fDb+I2sIGvx0N/0Kepl4Syffk4M9EyRBbmKrFkaO3uBi39zrsD8f99bM/gP+z2SzHjXOYb+YblgKiA//462d/uEOqvRoNX3Hk17MsMeiLbPEuV+Exm/F1I9euSuz+P9Lsu9HwT4GDXkK9+vBbgj6HXP4tKfoLdjZW5DmeeIFcQI4UvCeV/xy48Usi9C1p5A3RNSQHP2FXfBNT+AMR/BIbipW/HOME8P9o+G12NPwj23Epr8Qem8nFIFwa/vto+FPgj6/x8YcXUGNvSTdDqgCS2ewFe5QdZzpgN277B6L4/Wj4Kl38hrj//Wj4p3FE4OY4zAXc0+Fo+DYt+hW5Js+IspekzvO00LsgoDGT0sW0f85LBdcYsKCfvhsNX6cLCBt9xV5UPidmvgQvxfek0dfBZY48nJb2vZAuYOaEtGiYVL0M+Wq8fX4fxwixMjuX/Dca/paYFrSKD975MeDbHloWXmzAxLE3DODyc6MPnwe3iG9IdLK447X3I0RTnNS+JJfpq8AlL0gjX5C7xucxCo3lJzblNTH/X4lBPxB2eRX/22eCz0kSNMP/9eIm1M9F3GWzLHJgLEPRfboTpKCIb3fPzZHZIDN8F0Q1ufHiZn5HkvT3xLKvycHzSTUZ8iLmfJx53gHZ6/JtZOMtvAi49fvxYfGfuIKX9nE1j8jhLYDck3zf/0Ro8yqWfOJ3jYu1dyXHnXfRok579H1FDobphDY+wO9c9j57N9W7a62Yzd69UFZLXAvM4PfEN88J034kxy+5O+Qie658Fxtgvom1wTuOGwzcw6nbyYzYsbo2mb+f3ApKX72Qmr5iH58M5lSrP1Bc/UA3dPcx0dbJcH21vHRoWrZyYJAlE0FW1FA/OUs30ddV23KsnptVrb4/65q2tcSXeKyrWsEzH074rIGXGYji8rFpnZp4fsTxFho8yWrF+TSYxJPJwxuePQomtyy7qyvcmnZKStQjxXY01y8URW/phvfUnKtsa5FrK7ZycGJutJdJYU/p68bjQN04ZeLHKzvgJ2xdQqGYtlA5svrKOZrIL4esqBnRNRP9RTajWhkorqvZJn565vxjf4LetEzNV0Ukz5M/tJXHAl51iqqQXw5eb7O7mh21L5SwAR5arRhaDz9p23gNja9WXGtAluhc1+rz1UpXVw4tUzG8NTSvxgVqciRCyXoJjrBqRbUMy+aUE9eKlsE80fPbuJAyLOjbciF5IkmMvpC4aw0u4ZUps3iWrsZ0UIi/fT/zf+fGxPp2pOj2rF2PSdo8u3Tmr9UY/rpuAPzM3or4mc/CU3t/1s2udkZekyrI7GDrWicHhjau1q24+6aN56fZqNnhg3+A31LT/BW6vV7sUQDrPetx5km/1fdedcPP4vixJTrRDSM88dQFp7iluF6vlXgD2MaPaYE764WH+G3Zx8jQD028jBg6eoxy4ZLK8eOzX+3WG6tWlADgjixb/9QyXfKEiV9B0fyF2LPebPRfuEBjNSJ+ix65rJHj3SGOaUmcFneMM1K6ESPxPKCrq7Nn+EeSrTRRso1rqXBjtJZnwfHyjbljJnj4/8dID9ywLVdTXX/l4WKmD8I6nGGpx1ps9HNOp6QJxuWlOnV1k2/tOlzKZPljTF476R9odoss6sRtunRX+Om8+AxG4yeYj+TzOE/Pz0Immf85ZpLi38k0Bcnxlp7xxJt8xhN/9v0/n/Afw5H8rKafcV4W5Fl9UhSEmbVcnFnLZ3ZeYXbJkptmy6UJzpLc0DDg1ky+ncHYddzZr0iWazRzmg1yrQHLGmEqnoRvaEwyHZ294rBVuGgKEfJTaL08HdZffcrlZhe8JjLB8xHtz8RszGSsvDolZsRLxWmxUp6NQYI8NVkgf7tZ4IbWTZwjWzePt6yWHlSZ/ATEFEzqXlM3Z2UAd9tXeeLzBhfv0FQti0zO7Cl4jE11ZjaXW2+jQ6WpyHoTmHqYgqWt6+/kFKwK3EQCl6a+mxe9lrz/KmvszVnqvdkQD77ItYZvw0aylwcnuuHqJvjGrFOtdM9iL8t65S7ePUq1hzV1vY/lbIXFZBdicLKqdfWTvhjJbeiPLDeQi05W8FvJ+OmUr1a0M5d8rkc7c7kTW7/XyTxp1uZLjWZLnCvmasU5WdLyc6V8rTGXl+u1RqNVyom5+tP4ltaP2dDqbb+tVs4EuewYuqrZfrf9LrQj7F4nEzvzOuF5UztzvZ/el4eircF46/GRpnQn9sVWZ8Ibjif2ydbZ2sBMwA0bb2Y91Nqauz3YsLme7m5ZG8qhFr0/H8p19b73WW7O1nr4s3JCGa0/eaKZ3adPiSiRjH/dlXxO1lUO2pqhqd6XaXEe+NSy+m1VMTQvUMnKCPmMbOwrtEGgVisOqUw+gqu6+iOtrhnkO4XYT85vfFMKMVtx9fhxYI03Ot+wA1rXLSP4kK2UJXt2g5LN2MdsRSE7j4vUE8e1+iEshBu+u48bmqN6iTGXlbytv6qFd/yqlsH1dT83cn3lzD869ZuVs6TVYIuBEDYTfmA3UOarEUM1YkxNwbc+0CPK5yqSQkVSQlFx/pKK5FCRHFMkCJSm87uWDxXlk4oup6YQqinE1cxf1tPzoZ75mJ5S9rL+KUaOLsYUSdnCJQ2SSpGmUoJDl3S0nIsuWe5jXC1HpJbjrBYKl1UU0Rp/UVpO+Emg/URu3SS8SFQ3FFepVmzrlAuGK85AIXcGoUzMumoUVysqUVkjOv2QI5/VxWWPqrkK/wibEsjVY3J8ADYCUIqBTQhsQeACpHMRklyCwPsQuAyBKxC4CoFrELgOgRsQ+AACNyGwDYFbELgNgTsQuAuBexC4D4EPIRAhEK2BaB1EQZYgkCYI5AlaAFGQKQikCgK5gkCyIJAtCKQLAvmCQsLkc140iWE08bZ1GgW0eA0BLVIBrZuGbmpt7yOnujPmC0NPnri6a2hPn3pf18GysQQgQglAhBIABLYgcAHSuQhJLkHgfQhchsAVCFyFwDUIXIfADQh8AIGbENiGwC0I3IbAHQjchcA9CNyHwIcimABAtAaidRAFWYJAmiCQJ2gBREGmIJAqCOQKAsmCQLYgkC4I5AsKCZMPtunGo166hqiX/Abl5G1cpG/jMbkoigMwH49iCGxB4AIELkLgEgTeh8BlCFyBwFUIXIPAdQjcgMAHELgJgW0I3ILAbQjcgcBdCNyDwH0IfAiBCIFoDUTrIAqyBIE0QSBPEEgUBDIFgVRBIFcQSBYEsgWBdEEUX5LhKjPCVSheOVyR7LdXSIarRIVrLZCbT8rJdFgHcmIpKZinBBuBoJSLx3qICvFgZzReoHQuMDozT8ktBnLFpFyRklsK5ErxLAGByxC4AoGrELgGgesQuAGBDyBwEwLbELgFgdsQuAOBuxC4B4H7EPgQAhEC0RqI1kG0AaJNEG2B6AKILoIoSBUEcgWBZEEhW4RcIk0wuF+iuIrWGIIC/QCN1hlhIgiMh4P8NeSdfNBbgTKCHijUQsn42LweoFLiKSBEE48BIRofa7RAvQtMu+iMuBhKSr4EnT1oAbpn92kBuollWoDOtiu0AJ1lV2kBOmWu0QJ0rlynBegkuUEL0Mx8kHIUzcjNlATty3ZKgnbmVkqC9uZ2SoJ2505KgvbnbkqCduheSoL26H5Kgnbpw5REKtpRilypMK+lRGivonpKhHYraqREaL+iZkqEdixqpURoz6KFlAjtWpQKOZH2LUoHHe1clAo7MeXdVOBJKe+mQk9KeXcVzDBoDYbXmZlHTqblzC8zPcty8TpfOHtzhekb90hXj2vWuIQtx/K1GDxIyvHxai2CC/HsDMONCJ5PTNOAcAuGF2DdizC8BMP3YXgZhldgeBWG12B4HYY3YPgBDG/CcBuGt2B4G4Z3YHgXhvdgeB+GH8IwQgycwSvEIBZqMPAmA28xcAa5EINdKEYv6lkidetA9xOy8akfGI+xrpSc/glx79PK1fb26h20WiijVVG4W+F70LIJitFSilVbK5TR2phqEW3zIvBIKkpXzDxb1uDC88jBMzGVGFM3iGYoKYezT95sc6/aydzpZP5B6Q/+sZOZ849qaHFrq7m3dQc75y5V2Mnc7WR8r9yZGw3/SL78/5J8sf/fgr9t8zX+iwD4E/H4TzHM3aXsaYX2iIlpqghOZjBQegmG78PwMgyvwPAqDK/B8DoMb8DwAxjehOE2DG/B8DYM78DwLgzvwfA+DD+EYYQYeI2B1xl4g4E3GTiDW2iBgTPYhRj0Qgx+IQbBEINhiEExxOAYSpGMyjfsObCrrlLJsfYSGTydXmTI5BYML0RwMsplOMplOMplOJxlOJxlOJxlOJxlOJxlOJxlOJxlOJxlOJxlOJxlOJxlOJxlOJzlscTJT5w4eRZx5lPEycPEycPEyUPEWQphqZhgCAgvw/AKDK/C8BoMr8PwBgw/gOE9GN6H4YcwjBADrzHwOgNvMPAmjVOkKkycVAUGqVIP782EaIxUBZhUBTgbBbBEzdenJiWWItEk/wow/wow/wow/wow/wow/wow/wow/0B4l91zejpgD9awD8MPYRghBl5j4HUG3mDgTQa+zOxoespoJSEbv4nD+BqNU+ExP/HwmIfI3YThFgwvRHAyFAJYombQU9NZSwnRWCiA8DIMr8DwKgyvwfA6DG9EXZQToQDCmzDchuEtGN6G4d2Le3UP7ss+DD+EYYQYeI2B1xl4g4E34X6iFgNfYOCLDHyJgUcsot6PTM+krsRF40EMwmswvE7bQYV2ceKhXWQ85Yupp+oiHNZFOKyL8Hi7CI+3i/B4uwiPt4vweLsIj7eL8Hi7CI+3i/B4uwiPt4vweLsIj7eL8Hi7CI+3i/B4uzh2vF2aOEFKDIJIKYKUYIKUYIKUYIKUYIKU4GmXEsybEsybEswb0MB1GN6A4QcwvAnDbRjeguFtGN6B4V0Y3oPh/QhOpvkSY9qlxJh2KTGmXUqMaRfQGtRk4C0GziAXWmTgSwz8PgNfZuArDHyVgTM4hlIkC5aaXEUnf8SSj+0C8LcqhfsJva1DK2RXId42FASph2+bBl3CVyt9zT4ke4xiuwzJelNYEGx/Whbny95dik+XLorz5XVG2S6u2GAUonW8rUoEy2pSmbyIBRXJ5VoeLGnJ5RZcglcJyt40P6RRKJOXt6GKa3KZLBdCZatymawwQk6Ry+R1Eqg1sUzeFAWK6nK56Wfy6OJ429ZWFftQNx0ObyYliRn/TUXO9rN3Lks+/+OSGf1clnzx0PsjLd65mBOkYvAPV8TbFMmu11w2LwhFQciJUkEUc3idj8Nrm36hv2/T3zh3MuAGykCz2/qnmv9SCtlGF9vu4gHhbQVvu7FsXTNdxd87ayhm11GVgZbYJtsY6ORFtFzsEywxDHsk3BBZzTz9GxMpX1JOlAAA</script>
 <script>
 'use strict';
 const POS = { nwk: 'นวก. การเงินและบัญชี', jp: 'จพ. การเงินและบัญชี' };
@@ -140,6 +142,7 @@ const SHIFTS = [
   { id: 'pm', name: 'เวรบ่าย', from: 960, to: 1440, cap: 2, text: '16.00–00.00 น.' },
   { id: 'night', name: 'เวรดึก', from: 0, to: 480, cap: 1, text: '00.00–08.00 น.' },
   { id: 'smc', name: 'SMC', from: 960, to: 1200, cap: 2, fri: 1, text: '16.00–20.00 น.' },
+  { id: 'close', name: 'ปิดสิทธิ์', from: 990, to: 1230, cap: 4, text: '16.30–20.30 น.' },
 ].map((s, i) => ({ ...s, color: `--c:var(--c${i})` }));
 const TH_M = ['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
 const TH_D = ['อาทิตย์','จันทร์','อังคาร','พุธ','พฤหัสบดี','ศุกร์','เสาร์'], TH_DS = ['อา','จ','อ','พ','พฤ','ศ','ส'];
@@ -209,7 +212,7 @@ const remember = (code, name) => store(localStorage, 'duty-codes', JSON.stringif
 const forget = code => store(localStorage, 'duty-codes', JSON.stringify(known().filter(x => x.code !== code)));
 
 let BE, meId = null, offs = [], bootError = '', busy = false, privOn = false;
-const DB = { members: null, admin: null, admins: null, duties: null, private: null, rates: null, config: null };
+const DB = { members: null, admin: null, admins: null, duties: null, private: null, rates: null, config: null, area: null };
 const UI = { tab: known().length ? 'in' : 'reg', reg: {}, fill: {}, login: { pick: known()[0]?.code || 'other', code: '', pin: '' }, err: '', month: today().slice(0, 7), day: today() };
 const me = () => DB.members?.[meId];
 /* ผู้ดูแลหลัก = เจ้าของรหัส 99999 แต่งตั้งและถอดผู้ดูแลได้ ผู้ดูแลที่แต่งตั้งแก้บัญชีผู้ดูแลด้วยกันไม่ได้ */
@@ -282,14 +285,14 @@ async function login() {
 function enter(mid, code) {
   leave(); meId = mid; lastUse = Date.now(); store(sessionStorage, 'duty-in', '1');
   UI.login = { pick: code, code: '', pin: '' }; UI.err = ''; UI.day = today(); UI.month = UI.day.slice(0, 7);
-  for (const k of ['members', 'admin', 'admins', 'duties'])
-    offs.push(BE.on(k === 'admin' ? 'codes/' + ADMIN_CODE : k, v => {
+  for (const k of ['members', 'admin', 'admins', 'duties', 'area'])
+    offs.push(BE.on(k === 'admin' ? 'codes/' + ADMIN_CODE : k === 'area' ? 'config/area' : k, v => {
       if (meId !== mid) return;
       DB[k] = k === 'duties' ? Object.fromEntries(Object.entries(v || {}).map(([n, x]) => [fromNo(n), x])) : v || (k === 'admin' ? '' : {});
       if (k === 'members') { if (!v?.[mid] || v[mid].off) return void logout(); remember(code, full(mid)); }
       watchPriv();
       changed();
-    }, () => { if (meId !== mid) return; if (k === 'admins') { DB.admins = {}; watchPriv(); changed(); } else logout(); }));
+    }, () => { if (meId !== mid) return; if (k === 'area') DB.area = {}; else if (k === 'admins') { DB.admins = {}; watchPriv(); changed(); } else logout(); }));
 }
 /* ข้อมูลเฉพาะผู้ดูแล เริ่มอ่านเมื่อได้สิทธิ์ และล้างทิ้งทันทีเมื่อถูกถอด */
 let privOffs = [];
@@ -298,13 +301,52 @@ function watchPriv() {
   else if (!isAdmin() && privOn) dropPriv();
 }
 function dropPriv() { privOffs.forEach(f => f()); privOffs = []; privOn = false; DB.private = DB.rates = DB.config = null; }
-function leave() { offs.forEach(f => f()); offs = []; dropPriv(); meId = null; for (const k in DB) DB[k] = null; UI.rate = UI.join = null; store(sessionStorage, 'duty-in', null); }
+function leave() { offs.forEach(f => f()); offs = []; dropPriv(); meId = null; for (const k in DB) DB[k] = null; UI.rate = UI.join = UI.area = null; store(sessionStorage, 'duty-in', null); }
 async function logout() { leave(); UI.tab = 'in'; UI.err = ''; render(); loadJoin(); try { await BE.update({ ['sessions/' + BE.uid]: null }); } catch (e) {} }
 
 /* ---------- ลงชื่อ ---------- */
-/* เวรอื่นของวันเดียวกันที่เวลาซ้อนกันและคนนี้ลงไว้แล้ว เช่น เวรบ่ายกับ SMC */
+/* เวรอื่นของวันเดียวกันที่เวลาซ้อนกันและคนนี้ลงไว้แล้ว เช่น เวรบ่าย SMC และปิดสิทธิ์ */
 const clash = (d, s, mid) => SHIFTS.find(x => x.id !== s.id && x.from < s.to && s.from < x.to && people(d, x.id).some(p => p.mid === mid));
-const sign = async s => stateOf(s) !== 'open' ? 'อยู่นอกเวลาลงชื่อของเวรนี้' : place(s, today(), meId);
+async function sign(s) {
+  if (stateOf(s) !== 'open') return 'อยู่นอกเวลาลงชื่อของเวรนี้';
+  let spot = null; const a = DB.area, mid = meId;
+  if (a?.on) {
+    toast('กำลังหาตำแหน่ง…'); spot = await locate(); if (spot.err) return spot.err;
+    const far = dist(spot, a);
+    if (far > a.r) return `อยู่นอกพื้นที่ลงเวร ห่างจากจุดที่กำหนดประมาณ ${far < 1000 ? Math.round(far) + ' เมตร' : (far / 1000).toFixed(1) + ' กม.'} (ต้องไม่เกิน ${a.r} เมตร)${spot.acc > 150 ? ' ตำแหน่งเครื่องนี้ไม่แม่น ลองใช้มือถือที่เปิด GPS' : ''}`;
+  }
+  if (!mid || meId !== mid) return 'ออกจากระบบไปแล้ว เข้าสู่ระบบแล้วลงชื่อใหม่';
+  return place(s, today(), mid, false, spot);
+}
+/* ---------- พื้นที่ลงเวร ---------- */
+const LAT_M = 111320, lngM = lat => LAT_M * Math.cos(lat * Math.PI / 180);
+const dist = (p, a) => Math.hypot((p.lat - a.lat) * LAT_M, (p.lng - a.lng) * a.kx);
+const locate = () => new Promise(r => {
+  if (!navigator.geolocation) return r({ err: 'เครื่องนี้หาตำแหน่งไม่ได้ ลองใช้มือถือ' });
+  navigator.geolocation.getCurrentPosition(p => r({ lat: p.coords.latitude, lng: p.coords.longitude, acc: p.coords.accuracy }),
+    e => r({ err: e.code === 1 ? 'ยังไม่ได้อนุญาตให้เว็บใช้ตำแหน่ง เปิดสิทธิ์ตำแหน่งในเบราว์เซอร์แล้วลองใหม่' : 'หาตำแหน่งไม่ได้ เปิด GPS แล้วลองใหม่ใกล้หน้าต่าง' }), { enableHighAccuracy: true, timeout: 20000, maximumAge: 0 });
+});
+async function useHere() {
+  toast('กำลังหาตำแหน่ง…'); const p = await locate(); if (p.err) return p.err;
+  if (p.acc > 150) return `ตำแหน่งเครื่องนี้คลาดเคลื่อนถึง ${Math.round(p.acc)} เมตร ใช้มือถือที่เปิด GPS หรือวางพิกัดจาก Google Maps แทน`;
+  UI.area.spot = p.lat.toFixed(6) + ', ' + p.lng.toFixed(6);
+}
+async function saveArea() {
+  const f = UI.area, on = f.on === '1', m = String(f.spot || '').match(/^\s*\(?\s*(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)\s*\)?\s*$/), r = +digits(f.r);
+  if (!m && !on && !DB.area?.kx) return 'ยังไม่ได้ตั้งพื้นที่ ตอนนี้ลงเวรได้จากทุกที่อยู่แล้ว';
+  if (!m || Math.abs(+m[1]) > 85 || Math.abs(+m[2]) > 180) return 'ใส่พิกัดเป็นตัวเลข 2 ตัวคั่นด้วยจุลภาค ตามที่คัดลอกจาก Google Maps';
+  if (!Number.isInteger(r) || r < 50 || r > 5000) return 'รัศมีต้องเป็นตัวเลข 50–5000 เมตร';
+  try { await BE.update({ 'config/area': { on, lat: +m[1], lng: +m[2], kx: lngM(+m[1]), r } }); } catch (e) { if (denied(e)) return 'ทำไม่สำเร็จ ต้อง Publish กฎชุดใหม่ใน Firebase ก่อน'; throw e; }
+  UI.area = null;
+}
+function areaForm() {
+  const a = DB.area || {}, f = UI.area ??= { on: a.on ? '1' : '0', spot: a.kx ? a.lat + ', ' + a.lng : '', r: String(a.r || 300) };
+  return `<h1>พื้นที่ลงเวร</h1><p class="muted" style="margin-bottom:14px">${a.on ? `เปิดอยู่ สมาชิกต้องอยู่ในรัศมี ${a.r} เมตรจึงลงชื่อได้` : 'ปิดอยู่ ลงชื่อได้จากทุกที่'} ผู้ดูแลลงเวรแทนได้จากทุกที่</p>
+    <form class="panel" data-s="area" novalidate style="margin-bottom:26px"><label class="f">จำกัดพื้นที่<select data-f="area.on"><option value="0" ${f.on === '1' ? '' : 'selected'}>ปิด ลงชื่อได้จากทุกที่</option><option value="1" ${f.on === '1' ? 'selected' : ''}>เปิด ลงชื่อได้เฉพาะในพื้นที่</option></select></label>
+    <label class="f">พิกัดจุดกลาง<input data-f="area.spot" autocomplete="off" placeholder="ละติจูด, ลองจิจูด" value="${esc(f.spot)}"></label>
+    <label class="f">รัศมี (เมตร)<input data-f="area.r" inputmode="numeric" maxlength="4" autocomplete="off" value="${esc(f.r)}"></label>
+    <div class="acts" style="margin-top:14px"><button class="btn pri">บันทึกพื้นที่</button><button type="button" class="btn" data-a="here">ใช้ตำแหน่งที่ฉันอยู่ตอนนี้</button>${a.kx ? `<a class="btn" target="_blank" rel="noopener" href="https://www.google.com/maps?q=${a.lat},${a.lng}">ดูจุดที่บันทึกในแผนที่</a>` : ''}</div></form>`;
+}
 const started = (s, d) => d < today() || (d === today() && minute() >= s.from);
 async function fillFor() {
   const s = SHIFTS.find(x => x.id === UI.fill.k), d = UI.day, mid = UI.fill.i;
@@ -313,14 +355,16 @@ async function fillFor() {
   if (!await ask({ title: `ลง${s.name} ให้ ${full(mid)}?`, body: `${dayText(d)} รายการนี้จะมีป้าย "แอดมินลงให้"`, ok: 'ลงเวรให้' })) return null;
   const msg = await place(s, d, mid, true); if (!msg) UI.fill = {}; return msg;
 }
-async function place(s, d, mid, byAdmin) {
+async function place(s, d, mid, byAdmin, spot) {
   const base = `duties/${dayNo(d)}/${s.id}/`;
   if (people(d, s.id).some(p => p.mid === mid)) return 'ลงชื่อเวรนี้ไว้แล้ว';
   const other = clash(d, s, mid); if (other) return `ลง ${other.name} วันเดียวกันไว้แล้ว ลง ${s.name} ซ้อนไม่ได้`;
   for (let i = 1; i <= capOf(s, d); i++) {
     const path = base + 's' + i;
     if (await BE.get(path)) continue;
-    try { await BE.update({ [path]: { mid, at: BE.stamp(), ...(byAdmin ? { by: meId } : {}) } }); return; }
+    try { await BE.update({ [path]: { mid, at: BE.stamp(), ...(byAdmin ? { by: meId } : {}) }, ...(spot ? { ['geo/' + mid]: { lat: spot.lat, lng: spot.lng, at: BE.stamp() } } : {}) });
+      if (spot) BE.update({ ['geo/' + mid]: null }).catch(() => {}); /* ใช้ตรวจแล้วลบทิ้ง ไม่เก็บตำแหน่ง */
+      return; }
     catch (e) { if (!await BE.get(path)) throw e; /* มีคนลงตัดหน้า ลองที่ว่างถัดไป */ }
   }
   return `${s.name} ครบ ${capOf(s, d)} คนแล้ว`;
@@ -356,7 +400,7 @@ function vGate() {
 const listHtml = (d, s) => `<ul class="ppl">${people(d, s.id).map(p => `<li class="${p.mid === meId ? 'me' : ''}"><span>${esc(full(p.mid))}<small>${posOf(p.mid)}</small></span>${p.by ? '<span class="tag b">แอดมินลงให้</span>' : `<b class="num">${clock(p.at)} น.</b>`}${isAdmin() ? btn('remove', 'ลบ', 'sm dan', { d, k: s.id, i: p.slot }) : ''}</li>`).join('')}</ul>`;
 function vDuty() {
   const d = today();
-  return `<div class="hello"><div><h1>ลงเวรวันนี้</h1><p class="muted">${dayText(d)}</p></div><p class="clock num">${clock(now())} น.</p></div>
+  return `<div class="hello"><div><h1>ลงเวรวันนี้</h1><p class="muted">${dayText(d)}</p></div><p class="clock num">${clock(now())} น.</p></div>${DB.area?.on ? `<p class="muted" style="margin:-6px 0 16px">ลงชื่อได้เฉพาะในพื้นที่ รัศมี ${DB.area.r} เมตรจากจุดที่กำหนด เปิดตำแหน่งในมือถือก่อนกดลงชื่อ ระบบใช้ตำแหน่งตรวจครั้งเดียวแล้วลบทิ้ง</p>` : ''}
     <div class="cards">${SHIFTS.map(s => {
       const list = people(d, s.id), cap = capOf(s, d), mine = list.find(p => p.mid === meId), st = stateOf(s), isFull = list.length >= cap, other = clash(d, s, meId);
       const foot = mine ? `<p class="done">${mine.by ? 'แอดมินลงชื่อให้แล้ว' : `ลงชื่อแล้ว เวลา ${clock(mine.at)} น.`}</p>` : st === 'open' && !isFull && !other ? btn('sign', `ลงชื่อ ${esc(s.name)}`, 'ok block big', { k: s.id })
@@ -408,9 +452,11 @@ function csvText() {
   return '﻿' + out.map(r => r.join(',')).join('\r\n');
 }
 /* ---------- ฟอร์มเบิก (ผู้ดูแลเท่านั้น) ---------- */
-const RATES = { nwk: 650, nwkSmc: 720, jp: 550, jpSmc: 570 };
-const RATE_LABEL = { nwk: 'นวก. เวรละ', nwkSmc: 'นวก. SMC เวรละ', jp: 'จพ. เวรละ', jpSmc: 'จพ. SMC เวรละ' };
-const LETTER = { am: 'ช', pm: 'บ', night: 'ด' };
+const RATES = { nwk: 650, nwkSmc: 720, nwkClose: 325, jp: 550, jpSmc: 570, jpClose: 275 };
+const RATE_LABEL = { nwk: 'นวก. เวรละ', nwkSmc: 'นวก. SMC เวรละ', nwkClose: 'นวก. ปิดสิทธิ์ เวรละ', jp: 'จพ. เวรละ', jpSmc: 'จพ. SMC เวรละ', jpClose: 'จพ. ปิดสิทธิ์ เวรละ' };
+const LETTER = { am: 'ช', pm: 'บ', night: 'ด', smc: 'SMC', close: 'ปส' };
+/* เวรที่เรทต่างกันแยกแถวในฟอร์ม: เวรปกติ, SMC, ปิดสิทธิ์ */
+const KINDS = ['', 'Smc', 'Close'], kindOf = k => k === 'smc' ? 'Smc' : k === 'close' ? 'Close' : '';
 /* เรทเก็บตามเดือนที่เริ่มใช้ เดือนเก่าจึงไม่เปลี่ยนตามเมื่อปรับเรทใหม่ */
 const rateFrom = m => Object.keys(DB.rates || {}).filter(k => k <= m).sort().pop();
 const ratesFor = m => ({ ...RATES, ...(DB.rates?.[rateFrom(m)] || {}) });
@@ -424,17 +470,17 @@ function claim() {
   const by = {}, dup = [], rate = ratesFor(UI.month);
   for (const d of monthDays()) { const seen = {};
     for (const s of SHIFTS) for (const p of people(d, s.id)) {
-      const r = by[p.mid] ??= { base: {}, smc: {}, nb: 0, ns: 0 }, n = +d.slice(8);
-      if (s.id === 'smc') { r.smc[n] = 'SMC'; r.ns++; } else { r.base[n] = (r.base[n] || '') + LETTER[s.id]; r.nb++; }
+      const r = (by[p.mid] ??= {})[kindOf(s.id)] ??= { days: {}, n: 0 }, n = +d.slice(8);
+      r.days[n] = (r.days[n] || '') + LETTER[s.id]; r.n++;
       (seen[p.mid] ??= []).push(s.name);
     }
     for (const i in seen) if (seen[i].length > 1) dup.push(`${full(i)} วันที่ ${+d.slice(8)}: ${seen[i].join(' + ')}`);
   }
-  const ids = Object.keys(by).sort((a, b) => (DB.members[a]?.pos === 'nwk' ? 0 : 1) - (DB.members[b]?.pos === 'nwk' ? 0 : 1) || byName(a, b));
+  /* นวก. ก่อน จพ. ในตำแหน่งเดียวกันใครสมัครก่อนอยู่ก่อน คนสมัครใหม่ต่อท้ายกลุ่มตัวเอง ทุกฟอร์มใช้ลำดับนี้ */
+  const ids = Object.keys(by).sort((a, b) => (DB.members[a]?.pos === 'nwk' ? 0 : 1) - (DB.members[b]?.pos === 'nwk' ? 0 : 1) || (DB.members[a]?.at ?? Infinity) - (DB.members[b]?.at ?? Infinity) || byName(a, b));
   const rows = [];
-  for (const i of ids) { const m = DB.members[i] || {}, x = { code: DB.private?.[i]?.code || '', title: m.title || '', first: m.first || '', last: m.last || '', pos: posOf(i) };
-    if (by[i].nb) rows.push({ ...x, days: by[i].base, n: by[i].nb, rate: rate[m.pos] });
-    if (by[i].ns) rows.push({ ...x, days: by[i].smc, n: by[i].ns, rate: rate[m.pos + 'Smc'], smc: true });
+  for (const i of ids) { const m = DB.members[i] || {}, x = { code: DB.private?.[i]?.code || '', title: m.title || '', first: m.first || '', last: m.last || '', pos: posOf(i), mid: i }; let no = ids.indexOf(i) + 1;
+    for (const k of KINDS) if (by[i][k]) { rows.push({ ...x, no, ...by[i][k], rate: rate[m.pos + k], small: !!k }); no = ''; } /* คนเดียวกันใช้ลำดับเดียว แถวต่อมาไม่ใส่เลข */
   }
   rows.forEach(r => { r.sum = r.n * r.rate; });
   return { rows, dup, n: rows.reduce((a, r) => a + r.n, 0), sum: rows.reduce((a, r) => a + r.sum, 0) };
@@ -464,10 +510,10 @@ function vClaim() {
     <form class="panel" data-s="rate" novalidate style="margin-bottom:16px"><div class="rates">${Object.keys(RATES).map(k => `<label class="f">${RATE_LABEL[k]}<input data-f="rate.${k}" inputmode="numeric" maxlength="5" autocomplete="off" value="${esc(UI.rate[k])}"></label>`).join('')}<button class="btn pri">บันทึกเรท</button></div>
       <p class="muted" style="margin-top:8px">บันทึกแล้วใช้ตั้งแต่ ${monthText(UI.month)} เป็นต้นไป เดือนก่อนหน้าไม่เปลี่ยน${from ? ` · เรทที่ใช้อยู่เริ่ม ${monthText(from)}` : ''}</p></form>
     ${c.dup.length ? `<div class="warn"><b>มีคนลงมากกว่า 1 เวรในวันเดียวกัน ตรวจก่อนเบิก</b><ul>${c.dup.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>` : ''}
-    <section class="panel"><p class="formhead">${esc(formTitle())}</p>${c.rows.length ? `<div class="scroll" tabindex="0"><table class="claim num"><thead><tr><th>ลำดับ</th><th>รหัส</th><th class="l">ชื่อ - สกุล</th><th class="l">ตำแหน่ง</th><th>อัตรา</th>${D.map(d => `<th class="d ${d > last ? 'none' : ''}">${d}</th>`).join('')}<th>รวม</th><th class="r">จำนวนเงิน</th></tr></thead>
-      <tbody>${c.rows.map((r, i) => `<tr><td>${i + 1}</td><td>${esc(r.code)}</td><td class="l">${esc(r.title + r.first + ' ' + r.last)}</td><td class="l">${r.pos}</td><td>${r.rate}</td>${D.map(d => `<td class="${r.smc ? 'smc' : ''} ${d > last ? 'none' : ''}">${r.days[d] || ''}</td>`).join('')}<td>${r.n}</td><td class="r">${baht(r.sum)}</td></tr>`).join('')}</tbody>
-      <tfoot><tr><td class="r" colspan="36">รวมเงิน</td><td>${c.n}</td><td class="r">${baht(c.sum)}</td></tr></tfoot></table></div><p style="margin-top:12px">รวมเงินจ่ายทั้งสิ้น (ตัวอักษร) <b>${bahtText(c.sum)}</b></p>` : '<p class="muted">เดือนนี้ยังไม่มีคนลงเวร</p>'}</section>
-    ${c.rows.length ? `<div class="acts" style="margin-top:14px">${btn('xlsx', 'โหลดฟอร์มเป็น Excel', 'ok')}</div>` : ''}`;
+    <section class="panel"><p class="formhead">${esc(formTitle())}</p>${c.rows.length ? `<div class="scroll" tabindex="0"><table class="claim num"><thead><tr><th>ลำดับ</th><th>รหัส</th><th colspan="3">ชื่อ - สกุล</th><th class="l">ตำแหน่ง</th><th>อัตรา</th>${D.map(d => `<th class="d ${d > last ? 'none' : ''}">${d}</th>`).join('')}<th>รวม</th><th class="r">จำนวนเงิน</th></tr></thead>
+      <tbody>${c.rows.map(r => `<tr><td>${r.no}</td><td>${esc(r.code)}</td><td class="l nm">${esc(r.title)}</td><td class="l nm">${esc(r.first)}</td><td class="l nm">${esc(r.last)}</td><td class="l">${r.pos}</td><td>${r.rate}</td>${D.map(d => `<td class="${r.small ? 'smc' : ''} ${d > last ? 'none' : ''}">${r.days[d] || ''}</td>`).join('')}<td>${r.n}</td><td class="r">${baht(r.sum)}</td></tr>`).join('')}</tbody>
+      <tfoot><tr><td class="r" colspan="38">รวมเงิน</td><td>${c.n}</td><td class="r">${baht(c.sum)}</td></tr></tfoot></table></div><p style="margin-top:12px">รวมเงินจ่ายทั้งสิ้น (ตัวอักษร) <b>${bahtText(c.sum)}</b></p>` : '<p class="muted">เดือนนี้ยังไม่มีคนลงเวร</p>'}</section>
+    ${c.rows.length ? `<div class="acts" style="margin-top:14px">${btn('xlsx', 'โหลดฟอร์มหมายเลข 1', 'ok', { n: 1 })}${btn('xlsx', 'โหลดฟอร์มหมายเลข 2', 'ok', { n: 2 })}${btn('xlsx', 'โหลดสรุปเข้าบัญชี', 'ok', { n: 3 })}</div><p class="muted" style="margin-top:8px">ทั้ง 3 ฟอร์มใช้ลำดับเดียวกัน นวก. อยู่ก่อน จพ. คนสมัครใหม่ต่อท้ายกลุ่มตำแหน่งตัวเอง คนที่มีทั้งเวรปกติ SMC หรือปิดสิทธิ์ ใช้ลำดับเดียว แยกแถวตามเรท (ปส = ปิดสิทธิ์) ส่วนฟอร์มสรุปรวมยอดไว้แถวเดียว</p>` : ''}`;
 }
 
 /* ---------- เติมข้อมูลลงแบบฟอร์ม Excel เดิม ---------- */
@@ -486,22 +532,66 @@ function zip(files) {
   const n = dir.length;
   return new Blob([...out, ...dir, rec(0x06054b50, [[2, 0], [2, 0], [2, n], [2, n], [4, dirLen], [4, off], [2, 0]], [])], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
 }
+async function template(id) {
+  const bytes = Uint8Array.from(atob($('#' + id).textContent), c => c.charCodeAt(0));
+  return new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).json();
+}
+const cell = (ref, s, v) => v === undefined || v === '' ? `<c r="${ref}" s="${s}"/>` : typeof v === 'number' ? `<c r="${ref}" s="${s}"><v>${v}</v></c>` : `<c r="${ref}" s="${s}" t="inlineStr"><is><t xml:space="preserve">${xml(v)}</t></is></c>`;
+const codeVal = c => /^[1-9]\d*$/.test(c) ? +c : c;
+const letters = t => t.replace(/[\u0e31\u0e34-\u0e3a\u0e47-\u0e4e]/g, '').length;
+const down = (t, after, by) => t.replace(/(<row r="|<c r="[A-Z]+)(\d+)/g, (_, a, n) => a + (+n + by)).replace(/<mergeCell ref="[^"]*"/g, m => m.replace(/([A-Z]+)(\d+)/g, (_, a, n) => a + (+n > after ? +n + by : n)));
+const setWidth = (head, col, w) => head.replace(new RegExp(`(<col min="${col}" max="${col}" width=")([\\d.]+)`), (_, a, old) => a + Math.max(+old, w));
+/* ไม่เกิน 30 แถว ย่อให้ช่องลงชื่ออยู่หน้าเดียวกับตาราง */
+const onePage = (t, size) => size <= 30 ? t.replace('fitToHeight="0"', 'fitToHeight="1"') : t;
+const monthIn = t => t.replace('{{month}}', TH_M[+UI.month.slice(5) - 1]).replace('{{year}}', +UI.month.slice(0, 4) + 543);
+/* ฟอร์มหมายเลข 1: รายชื่อและวันที่ปฏิบัติงาน แถวตรงกับฟอร์มหมายเลข 2 */
+async function form1File() {
+  let { head, foot, tail, ...parts } = await template('form1-template');
+  const { rows } = claim(), size = Math.max(16, rows.length), by = size - 16, last = new Date(Date.UTC(+UI.month.slice(0, 4), +UI.month.slice(5), 0)).getUTCDate();
+  for (let d = 1; d <= last; d++) head = head.replace(`<c r="${colName(3 + d)}4" s="5"/>`, cell(colName(3 + d) + 4, 27, TH_DS[utc(UI.month + '-' + String(d).padStart(2, '0')).getUTCDay()]));
+  head = setWidth(setWidth(head, 2, Math.max(0, ...rows.map(r => letters(r.title + r.first) + 2))), 3, Math.max(0, ...rows.map(r => letters(r.last) + 2))).replace('A1:AI25', 'A1:AI' + (25 + by));
+  let body = '';
+  for (let i = 0; i < size; i++) {
+    const n = 5 + i, r = rows[i], s = SHIFTS[i];
+    body += `<row r="${n}">${cell('A' + n, 4, r?.no)}${cell('B' + n, 28, r && r.title + r.first)}${cell('C' + n, 29, r?.last)}`;
+    for (let d = 1; d <= 31; d++) body += cell(colName(3 + d) + n, 27, r?.days[d]);
+    body += cell('AI' + n, 30, s && `${LETTER[s.id]} = ${s.text}`) + '</row>';
+  }
+  parts['xl/sharedStrings.xml'] = monthIn(parts['xl/sharedStrings.xml']);
+  parts['xl/worksheets/sheet1.xml'] = head + body + down(foot, 20, by) + onePage(down(tail, 20, by), size);
+  return zip(parts);
+}
+/* สรุปเข้าบัญชี: คนละ 1 แถว รวมทุกเรท */
+async function form3File() {
+  let { head, foot, tail, ...parts } = await template('form3-template');
+  const c = claim(), list = []; for (const r of c.rows) { const p = list.find(x => x.mid === r.mid); p ? p.sum += r.sum : list.push({ ...r }); }
+  const size = Math.max(13, list.length), by = size - 13, end = 5 + size;
+  head = setWidth(setWidth(head, 3, Math.max(0, ...list.map(r => letters(r.title + r.first) * 1.3 + 2))), 4, Math.max(0, ...list.map(r => letters(r.last) * 1.3 + 2))).replace('A1:E20', 'A1:E' + (20 + by));
+  let body = '';
+  for (let i = 0; i < size; i++) {
+    const n = 6 + i, r = list[i], [a, f, l, e] = i === 0 ? [6, 28, 29, 9] : n === end ? [16, 32, 33, 19] : [10, 30, 31, 13];
+    body += `<row r="${n}">${cell('A' + n, a, r?.no)}${cell('B' + n, a, r && codeVal(r.code))}${cell('C' + n, f, r && r.title + r.first)}${cell('D' + n, l, r?.last)}${cell('E' + n, e, r?.sum)}</row>`;
+  }
+  foot = down(foot, 18, by).replace(`<c r="E${end + 1}" s="20"/>`, `<c r="E${end + 1}" s="20"><f>SUM(E6:E${end})</f><v>${c.sum}</v></c>`);
+  parts['xl/sharedStrings.xml'] = monthIn(parts['xl/sharedStrings.xml']);
+  parts['xl/worksheets/sheet1.xml'] = head + body + foot + onePage(down(tail, 18, by), size);
+  return zip(parts);
+}
 async function claimFile() {
-  const bytes = Uint8Array.from(atob($('#form-template').textContent), c => c.charCodeAt(0));
-  const { head, foot, tail, ...parts } = await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).json();
+  const { head, foot, tail, ...parts } = await template('form-template');
   const c = claim(), size = Math.max(16, c.rows.length), extra = size - 16, end = 5 + size, tot = end + 1;
   /* เลขสไตล์ตามแบบฟอร์มเดิม แถวสุดท้ายมีเส้นขอบต่างจากแถวอื่น */
-  const MID = { 1: 14, 2: 15, 3: 28, 4: 58, 5: 59, 6: 56, 7: 15, 38: 55, 39: 41, 40: 18, 41: 17 }, LAST = { 1: 20, 2: 21, 3: 28, 4: 60, 5: 61, 6: 57, 7: 21, 38: 55, 39: 41, 40: 18, 41: 23 };
+  const MID = { 1: 14, 2: 15, 3: 63, 4: 58, 5: 59, 6: 56, 7: 15, 38: 55, 39: 41, 40: 18, 41: 17 }, LAST = { 1: 20, 2: 21, 3: 63, 4: 60, 5: 61, 6: 57, 7: 21, 38: 55, 39: 41, 40: 18, 41: 23 };
   let body = '';
   for (let i = 0; i < size; i++) {
     const n = 6 + i, r = c.rows[i], S = n === end ? LAST : MID, H = `H${n}:AL${n}`, count = (t, k) => `SUMPRODUCT(LEN(${H})-LEN(SUBSTITUTE(${H},"${t}","")))${k}`;
-    const val = r ? { 1: i + 1, 2: /^[1-9]\d*$/.test(r.code) ? +r.code : r.code, 4: r.title + r.first, 5: r.last, 6: r.pos, 7: r.rate } : {};
+    const val = r ? { 1: r.no, 2: /^[1-9]\d*$/.test(r.code) ? +r.code : r.code, 3: r.title, 4: r.first, 5: r.last, 6: r.pos, 7: r.rate } : {};
     if (r) for (const d in r.days) val[7 + +d] = r.days[d];
     body += `<row r="${n}" ht="21.75" customHeight="1">`;
     for (let k = 1; k <= 41; k++) {
       const s = S[k] ?? (n === end ? 54 : 53), ref = `r="${colName(k)}${n}" s="${s}"`, v = val[k];
       if (k === 39 || k === 40) {
-        const f = k === 39 ? `IF(COUNTA(B${n}:E${n},${H})=0,"",${count('ช', '')}+${count('บ', '')}+${count('ด', '')}+${count('SMC', '/3')})` : `IF(OR(G${n}="",AM${n}=""),"",G${n}*AM${n})`;
+        const f = k === 39 ? `IF(COUNTA(B${n}:E${n},${H})=0,"",${count('ช', '')}+${count('บ', '')}+${count('ด', '')}+${count('SMC', '/3')}+${count('ปส', '/2')})` : `IF(OR(G${n}="",AM${n}=""),"",G${n}*AM${n})`;
         body += r ? `<c ${ref}><f>${f}</f><v>${k === 39 ? r.n : r.sum}</v></c>` : `<c ${ref} t="str"><f>${f}</f><v></v></c>`;
       } else body += v === undefined || v === '' ? `<c ${ref}/>` : typeof v === 'number' ? `<c ${ref}><v>${v}</v></c>` : `<c ${ref} t="inlineStr"><is><t xml:space="preserve">${xml(v)}</t></is></c>`;
     }
@@ -511,13 +601,17 @@ async function claimFile() {
     .replace('SUM(AM6:AM21)</f><v>0<', `SUM(AM6:AM${end})</f><v>${c.n}<`).replace('SUM(AN6:AN21)</f><v>0<', `SUM(AN6:AN${end})</f><v>${c.sum}<`)
     .replace('BAHTTEXT(AN22)', `BAHTTEXT(AN${tot})`).replace('(-ศูนย์บาทถ้วน-)', bahtText(c.sum));
   const merges = tail.replace(/<mergeCell ref="[^"]*"/g, m => m.replace(/([A-Z]+)(\d+)/g, (_, a, n) => a + (+n > 21 ? +n + extra : n)));
-  parts['xl/worksheets/sheet1.xml'] = head.replace('{{end}}', 29 + extra).replace('{{title}}', xml(formTitle())) + body + bottom + merges;
+  /* ช่องชื่อและนามสกุลกว้างตามคำที่ยาวที่สุด ตัวอักษรจะได้ไม่ถูกย่อ (ไม่นับสระบนล่างและวรรณยุกต์) */
+  const wide = (k, min) => Math.min(26, Math.max(min, ...c.rows.map(r => r[k].replace(/[\u0e31\u0e34-\u0e3a\u0e47-\u0e4e]/g, '').length + 3)));
+  const sized = head.replace('min="4" max="4" width="11.875"', `min="4" max="4" width="${wide('first', 11.875)}"`).replace('min="5" max="5" width="11.5"', `min="5" max="5" width="${wide('last', 11.5)}"`);
+  parts['xl/worksheets/sheet1.xml'] = sized.replace('{{end}}', 29 + extra).replace('{{title}}', xml(formTitle())) + body + bottom + onePage(merges, size);
   return zip(parts);
 }
-async function downloadClaim() {
+const FORMS = { 1: ['หมายเลข 1', form1File], 2: ['หมายเลข 2', claimFile], 3: ['สรุปเข้าบัญชี', form3File] };
+async function downloadForm(k) {
   if (!isAdmin()) return 'เฉพาะผู้ดูแลเท่านั้น';
-  const a = document.createElement('a'); a.href = URL.createObjectURL(await claimFile());
-  a.download = `แบบฟอร์มเบิกโอที-${monthText(UI.month).replace(' ', '-')}.xlsx`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+  const a = document.createElement('a'); a.href = URL.createObjectURL(await FORMS[k][1]());
+  a.download = `${FORMS[k][0]}-${monthText(UI.month).replace(' ', '-')}.xlsx`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
 }
 async function editMember(i) {
   const m = DB.members[i], old = DB.private?.[i]?.code || '', admin = i === DB.admin;
@@ -547,7 +641,7 @@ function vAdmin() {
   const cur = DB.config.join || ''; UI.join ??= { code: cur };
   return `<h1>รหัสเข้าร่วม</h1><p class="muted" style="margin-bottom:14px">คนที่จะสมัครต้องใส่รหัสนี้ คนนอกที่ได้ลิงก์ไปจะสมัครไม่ได้ สมาชิกเดิมไม่กระทบ</p>
     <form class="panel" data-s="join" novalidate style="margin-bottom:26px">${cur ? '' : '<p class="err" style="margin:0 0 12px">ยังไม่ได้ตั้งรหัสเข้าร่วม ตอนนี้ใครมีลิงก์ก็สมัครได้</p>'}<div class="joinrow"><label class="f" style="margin:0">รหัสเข้าร่วม 6–30 ตัว<input data-f="join.code" maxlength="30" autocomplete="off" value="${esc(UI.join.code)}"></label><button class="btn pri">บันทึกรหัส</button></div></form>
-    <h1>สมาชิก (${active().length})</h1><p class="muted" style="margin-bottom:14px">คนที่ลืมรหัส 4 หลัก ให้ผู้ดูแลตั้งรหัสใหม่ให้ที่นี่ ${isOwner() ? 'ผู้ดูแลที่คุณเพิ่มจะเห็นใบเบิก ปรับเรท และแก้ข้อมูลสมาชิกได้' : 'การเพิ่มหรือถอดผู้ดูแลเป็นของผู้ดูแลหลักเท่านั้น'}</p><section class="panel">${active().map(i => `<div class="row"><div><b>${esc(full(i))}</b> ${i === DB.admin ? '<span class="tag b">ผู้ดูแลหลัก</span>' : DB.admins?.[i] === true ? '<span class="tag b">ผู้ดูแล</span>' : ''}<p class="muted">${posOf(i)} · รหัสเงินเดือน <span class="num">${esc(DB.private?.[i]?.code || '-')}</span></p></div>
+    ${areaForm()}<h1>สมาชิก (${active().length})</h1><p class="muted" style="margin-bottom:14px">คนที่ลืมรหัส 4 หลัก ให้ผู้ดูแลตั้งรหัสใหม่ให้ที่นี่ ${isOwner() ? 'ผู้ดูแลที่คุณเพิ่มจะเห็นใบเบิก ปรับเรท และแก้ข้อมูลสมาชิกได้' : 'การเพิ่มหรือถอดผู้ดูแลเป็นของผู้ดูแลหลักเท่านั้น'}</p><section class="panel">${active().map(i => `<div class="row"><div><b>${esc(full(i))}</b> ${i === DB.admin ? '<span class="tag b">ผู้ดูแลหลัก</span>' : DB.admins?.[i] === true ? '<span class="tag b">ผู้ดูแล</span>' : ''}<p class="muted">${posOf(i)} · รหัสเงินเดือน <span class="num">${esc(DB.private?.[i]?.code || '-')}</span></p></div>
     ${isOwner() && i !== meId ? btn('role', DB.admins?.[i] === true ? 'ถอดผู้ดูแล' : 'ตั้งเป็นผู้ดูแล', 'sm', { i }) : ''}${canEdit(i) ? btn('edit', 'แก้ข้อมูล', 'sm', { i }) : ''}${canEdit(i) || i === meId ? btn('pin', 'ตั้งรหัสใหม่', 'sm', { i }) : ''}${i !== meId && canEdit(i) ? btn('ban', 'ลบสมาชิก', 'sm dan', { i }) : ''}</div>`).join('')}</section>`;
 }
 const VIEWS = { duty: vDuty, calendar: vCalendar, report: vReport, claim: vClaim, admin: vAdmin };
@@ -579,7 +673,7 @@ function setMonth(m) { UI.month = m; UI.day = UI.month === today().slice(0, 7) ?
 const ACT = {
   theme() { const t = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'; document.documentElement.dataset.theme = t; store(localStorage, 'duty-theme', t); head(); },
   logout,
-  xlsx: () => act(downloadClaim, 'โหลดฟอร์มแล้ว'),
+  xlsx: x => act(() => downloadForm(x.n), 'โหลดฟอร์มแล้ว'),
   csv() { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csvText()], { type: 'text/csv' })); a.download = `เวร-${UI.month}.csv`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); },
   tab(x) { UI.tab = x.v; UI.err = ''; render(); },
   month(x) { setMonth(addMonth(UI.month, +x.n)); },
@@ -594,6 +688,7 @@ const ACT = {
     if (!await ask({ title: `${on ? 'ตั้ง' : 'ถอด'} ${full(x.i)} ${on ? 'เป็น' : 'จากการเป็น'}ผู้ดูแล?`, body: on ? 'คนนี้จะเห็นรหัสเงินเดือนและใบเบิกของทุกคน ปรับเรท ลงเวรแทน ลบเวร และแก้ข้อมูลสมาชิกได้' : 'คนนี้จะกลับเป็นสมาชิกธรรมดา เวรที่ลงไว้ไม่หาย', ok: on ? 'ตั้งเป็นผู้ดูแล' : 'ถอดผู้ดูแล', danger: !on })) return null;
     try { await BE.update({ ['admins/' + x.i]: on || null }); } catch (e) { if (denied(e)) return 'ทำไม่สำเร็จ ต้อง Publish กฎชุดใหม่ใน Firebase ก่อน'; throw e; }
   }, on ? 'ตั้งเป็นผู้ดูแลแล้ว' : 'ถอดผู้ดูแลแล้ว'); },
+  here: () => act(useHere, 'ใส่พิกัดแล้ว กดบันทึกพื้นที่'),
   edit: x => act(() => editMember(x.i), 'บันทึกข้อมูลแล้ว'),
   pin: x => setPin(x.i, `ตั้งรหัสใหม่ให้ ${full(x.i)}`),
   ban: x => act(async () => {
@@ -608,10 +703,10 @@ async function gate(fn) {
   busy = false; render();
 }
 document.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (b) ACT[b.dataset.a](b.dataset); });
-document.addEventListener('submit', e => { const k = e.target.dataset.s; if (!k) return; e.preventDefault(); if (k === 'fill') act(fillFor, 'ลงเวรให้แล้ว'); else if (k === 'rate') act(saveRates, 'บันทึกเรทแล้ว'); else if (k === 'join') act(saveJoin, 'บันทึกรหัสเข้าร่วมแล้ว'); else gate(k === 'reg' ? register : login); });
+document.addEventListener('submit', e => { const k = e.target.dataset.s; if (!k) return; e.preventDefault(); if (k === 'fill') act(fillFor, 'ลงเวรให้แล้ว'); else if (k === 'rate') act(saveRates, 'บันทึกเรทแล้ว'); else if (k === 'area') act(saveArea, 'บันทึกพื้นที่แล้ว'); else if (k === 'join') act(saveJoin, 'บันทึกรหัสเข้าร่วมแล้ว'); else gate(k === 'reg' ? register : login); });
 document.addEventListener('input', e => { const p = e.target.dataset.f; if (!p) return; const [a, b] = p.split('.'); UI[a][b] = e.target.value; if (e.target.dataset.r) { render(); $(`[data-f="${p}"]`).focus(); } });
 document.addEventListener('change', e => { if (e.target.id === 'pick-month') { setMonth(e.target.value); $('#pick-month').focus(); } });
-addEventListener('hashchange', () => { UI.rate = UI.join = null; render(); scrollTo(0, 0); });
+addEventListener('hashchange', () => { UI.rate = UI.join = UI.area = null; render(); scrollTo(0, 0); });
 /* ไม่ได้แตะ 15 นาที ออกจากระบบให้เอง สำหรับเครื่องที่ใช้ร่วมกัน */
 const IDLE_MS = 15 * 6e4; let lastUse = Date.now();
 for (const ev of ['pointerdown', 'keydown']) addEventListener(ev, () => { lastUse = Date.now(); }, true);
