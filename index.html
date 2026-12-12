@@ -97,6 +97,7 @@ th:first-child,td:first-child{text-align:left}
 dialog{border:0;border-radius:14px;padding:22px;max-width:400px;width:calc(100% - 32px);background:var(--surface);color:var(--text)}
 dialog::backdrop{background:#0a1023a8}dialog .acts{justify-content:flex-end;margin-top:20px}
 #toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#12234a;color:#fff;border-radius:10px;padding:12px 18px;max-width:calc(100% - 32px);box-shadow:0 4px 16px #0005;border:1px solid #ffffff2b}
+#newver{display:block;width:100%;border:0;padding:13px 16px;font:inherit;font-weight:700;background:#f2c14e;color:#12234a;cursor:pointer;position:sticky;top:0;z-index:5}#newver[hidden]{display:none}#newver:hover{background:#f7d27a}
 #toast:empty{display:none}#toast.bad{background:#8f2d0a}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .hello{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:18px}.clock{font-size:30px;font-weight:700;white-space:nowrap}
@@ -122,6 +123,7 @@ body[data-r=claim] .wrap{max-width:1560px}
 </style>
 </head>
 <body>
+<button id="newver" type="button" hidden>มีหน้าเว็บรุ่นใหม่ กดที่นี่เพื่อโหลด</button>
 <header id="head"></header>
 <main id="app" class="wrap"><p class="muted">กำลังเชื่อมต่อ…</p></main>
 <dialog id="dlg"></dialog>
@@ -696,7 +698,7 @@ const ACT = {
   day(x) { UI.day = x.d; render(); $(`[data-a=day][data-d="${x.d}"]`)?.focus({ preventScroll: true }); if (innerWidth <= 800) $('.home').lastElementChild.scrollIntoView({ block: 'nearest' }); },
   sign: x => act(async () => {
     const s = SHIFTS.find(s => s.id === x.k);
-    return await ask({ title: `ลงชื่อ ${s.name}?`, body: `${full(meId)} · ${s.text} บันทึกแล้วแก้เองไม่ได้`, ok: 'ยืนยันลงชื่อ' }) ? sign(s) : null;
+    return await ask({ title: `ลงชื่อ ${s.name}?`, body: `${full(meId)} · ${s.text} ถ้ากดผิด ออกจากเวรเองได้จนถึง ${s.text.slice(6)}`, ok: 'ยืนยันลงชื่อ' }) ? sign(s) : null;
   }, 'ลงชื่อเรียบร้อย'),
   quit: x => act(() => quit(SHIFTS.find(s => s.id === x.k)), 'ออกจากเวรแล้ว'),
   remove: x => act(async () => await ask({ title: `ลบการลงชื่อของ ${full(DB.duties[x.d][x.k][x.i].mid)}?`, body: `${SHIFTS.find(s => s.id === x.k).name} ${dayText(x.d)} ลบแล้วกู้คืนไม่ได้`, ok: 'ลบการลงชื่อ', danger: true }) ? BE.update({ [`duties/${dayNo(x.d)}/${x.k}/${x.i}`]: null }) : null, 'ลบการลงชื่อแล้ว'),
@@ -727,6 +729,21 @@ addEventListener('hashchange', () => { UI.rate = UI.join = UI.area = null; rende
 /* ไม่ได้แตะ 15 นาที ออกจากระบบให้เอง สำหรับเครื่องที่ใช้ร่วมกัน */
 const IDLE_MS = 15 * 6e4; let lastUse = Date.now();
 for (const ev of ['pointerdown', 'keydown']) addEventListener(ev, () => { lastUse = Date.now(); }, true);
+/* ---------- แจ้งเมื่อมีหน้าเว็บรุ่นใหม่ ---------- */
+/* เทียบเวลาของไฟล์ที่เปิดอยู่กับไฟล์ล่าสุดบนเซิร์ฟเวอร์ ไม่โหลดเองเพราะอาจกำลังกรอกข้อมูล */
+const loadedAt = Date.parse(document.lastModified);
+let newest = 0, checkedAt = 0;
+async function checkNew() {
+  if (newest || Date.now() - checkedAt < 60e3) return; checkedAt = Date.now();
+  try {
+    const r = await fetch(location.pathname + '?u=' + Date.now(), { method: 'HEAD', cache: 'no-store' }), t = r.ok ? Date.parse(r.headers.get('last-modified')) : 0;
+    if (t > loadedAt) { newest = t; $('#newver').hidden = false; }
+  } catch (e) { /* ออฟไลน์ รอบหน้าค่อยเช็คใหม่ */ }
+}
+$('#newver').addEventListener('click', () => location.replace(location.pathname + '?v=' + newest + location.hash));
+document.addEventListener('visibilitychange', () => { if (!document.hidden) checkNew(); });
+setInterval(checkNew, 5 * 60e3); setTimeout(checkNew, 3000);
+
 let lastMin = minute();
 setInterval(() => {
   if (meId && Date.now() - lastUse > IDLE_MS) { $('#dlg').close(''); logout(); toast('ออกจากระบบแล้ว เพราะไม่มีการใช้งาน 15 นาที'); return; }
