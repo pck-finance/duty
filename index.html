@@ -6,6 +6,12 @@
 <meta name="theme-color" content="#12234a">
 <meta name="robots" content="noindex,nofollow">
 <title>ลงเวรการเงิน</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="ลงเวร">
 <script>
 /* ===== ตั้งค่า Firebase =====
    null = โหมดทดลอง (ข้อมูลอยู่ในเครื่องนี้เท่านั้น)
@@ -97,6 +103,7 @@ th:first-child,td:first-child{text-align:left}
 dialog{border:0;border-radius:14px;padding:22px;max-width:400px;width:calc(100% - 32px);background:var(--surface);color:var(--text)}
 dialog::backdrop{background:#0a1023a8}dialog .acts{justify-content:flex-end;margin-top:20px}
 #toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#12234a;color:#fff;border-radius:10px;padding:12px 18px;max-width:calc(100% - 32px);box-shadow:0 4px 16px #0005;border:1px solid #ffffff2b}
+#dlg ol{margin:14px 0 0;padding-left:22px}#dlg li{margin:8px 0}
 #newver{display:block;width:100%;border:0;padding:13px 16px;font:inherit;font-weight:700;background:#f2c14e;color:#12234a;cursor:pointer;position:sticky;top:0;z-index:5}#newver[hidden]{display:none}#newver:hover{background:#f7d27a}
 #toast:empty{display:none}#toast.bad{background:#8f2d0a}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
@@ -238,6 +245,23 @@ function ask({ title, body = '', ok, danger, pin, fields }) {
   $('#no').onclick = () => d.close('');
   d.returnValue = ''; d.showModal();
   return new Promise(r => d.addEventListener('close', () => r(d.returnValue === 'y' ? (fields ? Object.fromEntries(new FormData(d.querySelector('form'))) : pin ? digits($('#newpin').value) || '-' : true) : false), { once: true }));
+}
+
+/* ---------- ติดตั้งเป็นแอป ---------- */
+let installer = null;
+const isIOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+const inApp = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+const installBtn = () => !inApp() && (installer || isIOS || /Android/.test(navigator.userAgent)) ? btn('install', 'ติดตั้งแอปลงมือถือ', 'sm') : '';
+async function installApp() {
+  if (/\bLine\/|FBAN|FBAV|Instagram/i.test(navigator.userAgent)) {
+    const line = /\bLine\//i.test(navigator.userAgent), app = isIOS ? 'Safari' : 'Chrome';
+    if (await ask({ title: `เปิดใน ${app} ก่อน`, body: line ? `ติดตั้งจากใน LINE ไม่ได้ กดปุ่มด้านล่างเพื่อเปิดในเบราว์เซอร์ แล้วกดติดตั้งอีกครั้ง` : `ติดตั้งจากในแอปนี้ไม่ได้ ให้กดเมนูแล้วเลือกเปิดในเบราว์เซอร์`, ok: line ? 'เปิดในเบราว์เซอร์' : 'เข้าใจแล้ว' }) && line) location.href = location.pathname + '?openExternalBrowser=1';
+    return null;
+  }
+  if (installer) { const e = installer; installer = null; await e.prompt(); await e.userChoice; return null; }
+  const steps = isIOS ? ['แตะปุ่มแชร์ (สี่เหลี่ยมมีลูกศรชี้ขึ้น) ถ้าไม่เห็น แตะ ••• ก่อน', 'เลื่อนลงแล้วเลือก “เพิ่มไปยังหน้าจอโฮม”', 'แตะ “เพิ่ม”'] : ['แตะ ⋮ มุมขวาบนของ Chrome', 'เลือก “เพิ่มลงในหน้าจอหลัก” หรือ “ติดตั้งแอป”', 'แตะ “ติดตั้ง”'];
+  await ask({ title: 'ติดตั้งแอปลงมือถือ', body: 'ทำครั้งเดียว ครั้งต่อไปเปิดจากไอคอนบนหน้าจอได้เลย', fields: `<ol>${steps.map(s => `<li>${s}</li>`).join('')}</ol>`, ok: 'เข้าใจแล้ว' });
+  return null;
 }
 
 /* ---------- สมัคร / เข้าสู่ระบบ ---------- */
@@ -407,7 +431,7 @@ function vGate() {
   return `<section class="panel gate"><h1>${reg ? 'สมัครก่อนเข้าใช้งาน' : 'เข้าสู่ระบบ'}</h1>
     <p class="muted">${reg ? 'สมัครครั้งเดียว ครั้งต่อไปใช้รหัสเงินเดือนกับรหัส 4 หลัก' : 'เลือกหรือกรอกรหัสเงินเดือน แล้วใส่รหัส 4 หลัก'}</p>
     <div class="seg"><button data-a="tab" data-v="reg" aria-pressed="${reg}" class="${reg ? 'on' : ''}">สมัครใช้งาน</button><button data-a="tab" data-v="in" aria-pressed="${!reg}" class="${reg ? '' : 'on'}">เข้าสู่ระบบ</button></div>
-    <form data-s="${reg ? 'reg' : 'in'}" novalidate>${form}${UI.err ? `<p class="err" role="alert">${esc(UI.err)}</p>` : ''}<button class="btn pri block" style="margin-top:20px">${reg ? 'สมัคร' : 'เข้าสู่ระบบ'}</button></form></section>`;
+    <form data-s="${reg ? 'reg' : 'in'}" novalidate>${form}${UI.err ? `<p class="err" role="alert">${esc(UI.err)}</p>` : ''}<button class="btn pri block" style="margin-top:20px">${reg ? 'สมัคร' : 'เข้าสู่ระบบ'}</button></form>${installBtn() ? `<div class="acts" style="margin-top:18px;justify-content:center">${installBtn()}</div>` : ''}</section>`;
 }
 /* ปฏิทินและสรุปรายเดือน: สมาชิกเห็นเฉพาะเวรของตัวเอง ผู้ดูแลเห็นทุกคน */
 const visible = (d, k) => isAdmin() ? people(d, k) : people(d, k).filter(p => p.mid === meId);
@@ -421,7 +445,7 @@ function vDuty() {
         : `<button class="btn block big" disabled>${st === 'soon' ? `ลงชื่อได้ตั้งแต่ ${s.text.slice(0, 5)} น.` : st === 'over' ? 'หมดเวลาลงชื่อแล้ว' : other ? `ลง ${esc(other.name)} แล้ว ลงซ้อนไม่ได้` : `ครบ ${cap} คนแล้ว`}</button>`;
       return `<section class="panel card ${st}" style="${s.color}"><div class="ct"><div><h2>${esc(s.name)}</h2><p class="num">${s.text}</p></div>${st === 'open' && !(other && !isFull) ? (isFull ? '<span class="tag b">ครบแล้ว</span>' : '<span class="tag g">เปิดลงชื่อ</span>') : ''}</div>${foot}
         <p class="muted cnt num">ลงชื่อแล้ว ${list.length} จาก ${cap} คน</p>${listHtml(d, s)}</section>`;
-    }).join('')}</div><div class="acts" style="margin-top:22px">${btn('mypin', 'เปลี่ยนรหัส 4 หลัก', 'sm')}</div>`;
+    }).join('')}</div><div class="acts" style="margin-top:22px">${btn('mypin', 'เปลี่ยนรหัส 4 หลัก', 'sm')}${installBtn()}</div>`;
 }
 function fillForm(d) {
   const f = UI.fill, opt = (v, label, on) => `<option value="${esc(v)}" ${on ? 'selected' : ''}>${esc(label)}</option>`;
@@ -711,6 +735,7 @@ const ACT = {
   }, 'ลงชื่อเรียบร้อย'),
   quit: x => act(() => quit(SHIFTS.find(s => s.id === x.k)), 'ออกจากเวรแล้ว'),
   remove: x => act(async () => await ask({ title: `ลบการลงชื่อของ ${full(DB.duties[x.d][x.k][x.i].mid)}?`, body: `${SHIFTS.find(s => s.id === x.k).name} ${dayText(x.d)} ลบแล้วกู้คืนไม่ได้`, ok: 'ลบการลงชื่อ', danger: true }) ? BE.update({ [`duties/${dayNo(x.d)}/${x.k}/${x.i}`]: null }) : null, 'ลบการลงชื่อแล้ว'),
+  install: () => act(installApp),
   mypin: () => setPin(meId, 'เปลี่ยนรหัส 4 หลัก'),
   role: x => { const on = DB.admins?.[x.i] !== true; return act(async () => {
     if (!await ask({ title: `${on ? 'ตั้ง' : 'ถอด'} ${full(x.i)} ${on ? 'เป็น' : 'จากการเป็น'}ผู้ดูแล?`, body: on ? 'คนนี้จะเห็นรหัสเงินเดือนและใบเบิกของทุกคน ปรับเรท ลงเวรแทน ลบเวร และแก้ข้อมูลสมาชิกได้' : 'คนนี้จะกลับเป็นสมาชิกธรรมดา เวรที่ลงไว้ไม่หาย', ok: on ? 'ตั้งเป็นผู้ดูแล' : 'ถอดผู้ดูแล', danger: !on })) return null;
@@ -738,6 +763,10 @@ addEventListener('hashchange', () => { UI.rate = UI.join = UI.area = null; rende
 /* ไม่ได้แตะ 15 นาที ออกจากระบบให้เอง สำหรับเครื่องที่ใช้ร่วมกัน */
 const IDLE_MS = 15 * 6e4; let lastUse = Date.now();
 for (const ev of ['pointerdown', 'keydown']) addEventListener(ev, () => { lastUse = Date.now(); }, true);
+/* ---------- ติดตั้งเป็นแอปบนหน้าจอมือถือ ---------- */
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); installer = e; changed(); });
+addEventListener('appinstalled', () => { installer = null; changed(); });
+
 /* ---------- แจ้งเมื่อมีหน้าเว็บรุ่นใหม่ ---------- */
 /* เทียบเวลาของไฟล์ที่เปิดอยู่กับไฟล์ล่าสุดบนเซิร์ฟเวอร์ ไม่โหลดเองเพราะอาจกำลังกรอกข้อมูล */
 const loadedAt = Date.parse(document.lastModified);
