@@ -385,7 +385,7 @@ function head() {
 function vGate() {
   const r = UI.reg, l = UI.login, reg = UI.tab === 'reg', ks = known();
   const inp = (f, label, v, x = '') => `<label class="f">${label}<input data-f="${f}" value="${esc(v)}" ${x}></label>`;
-  const num = 'inputmode="numeric" autocomplete="off" maxlength="5" placeholder="เช่น 00013"', pin = 'type="password" inputmode="numeric" maxlength="4"';
+  const num = 'inputmode="numeric" autocomplete="off" maxlength="5"', pin = 'type="password" inputmode="numeric" maxlength="4"';
   const form = reg ? inp('reg.code', 'รหัสเงินเดือน 5 หลัก', r.code, num) +
       `<label class="f">คำนำหน้า<select data-f="reg.title"><option value="">เลือกคำนำหน้า</option>${TITLES.map(t => `<option ${r.title === t ? 'selected' : ''}>${t}</option>`).join('')}</select></label>` + inp('reg.first', 'ชื่อ', r.first, 'maxlength="60" autocomplete="given-name"') + inp('reg.last', 'นามสกุล', r.last, 'maxlength="60" autocomplete="family-name"') +
       `<label class="f">ตำแหน่ง<select data-f="reg.pos"><option value="">เลือกตำแหน่ง</option>${Object.entries(POS).map(([k, t]) => `<option value="${k}" ${r.pos === k ? 'selected' : ''}>${t}</option>`).join('')}</select></label>` +
