@@ -239,11 +239,11 @@ function ask({ title, body = '', ok, danger, pin, fields }) {
 const digits = s => String(s || '').replace(/[๐-๙]/g, c => c.charCodeAt(0) - 0x0E50).replace(/[\s-]/g, '');
 const cleanName = s => String(s || '').trim().replace(/\s+/g, ' ');
 const hash = async (mid, pin) => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(`duty:${mid}:${pin}`)))].map(b => b.toString(16).padStart(2, '0')).join('');
-const okCode = c => /^\d{3,12}$/.test(c), okPin = p => /^\d{4}$/.test(p);
-const CODE_MSG = 'รหัสเงินเดือนต้องเป็นตัวเลข 3–12 หลัก', PIN_MSG = 'รหัสใช้งานต้องเป็นตัวเลข 4 หลัก';
+const okCode = c => /^\d{5}$/.test(c), okPin = p => /^\d{4}$/.test(p);
+const codeMsg = c => 'รหัสเงินเดือนต้องเป็นตัวเลข 5 หลัก ' + (/^\d{1,4}$/.test(c) ? `เลขที่ ${+c} ให้ใส่ ${c.padStart(5, '0')}` : 'เช่น เลขที่ 13 ให้ใส่ 00013'), PIN_MSG = 'รหัสใช้งานต้องเป็นตัวเลข 4 หลัก';
 async function register() {
   const r = UI.reg, code = digits(r.code), first = cleanName(r.first), last = cleanName(r.last), pin = digits(r.pin);
-  if (!okCode(code)) return CODE_MSG;
+  if (!okCode(code)) return codeMsg(code);
   if (!TITLES.includes(r.title)) return 'เลือกคำนำหน้าก่อน';
   if (!first || !last) return 'กรอกชื่อและนามสกุลให้ครบ';
   if (!POS[r.pos]) return 'เลือกตำแหน่งก่อน';
@@ -269,7 +269,7 @@ async function countTry(mid, h) {
 }
 async function login() {
   const l = UI.login, code = l.pick === 'other' || !known().length ? digits(l.code) : l.pick, pin = digits(l.pin);
-  if (!okCode(code)) return CODE_MSG;
+  if (!okCode(code)) return codeMsg(code);
   if (!okPin(pin)) return PIN_MSG;
   const mid = await BE.get('codes/' + code);
   if (!mid) { forget(code); l.pick = 'other'; l.code = code; return 'ไม่พบรหัสเงินเดือนนี้ ตรวจตัวเลขอีกครั้ง หรือกดแท็บ "สมัครใช้งาน"'; }
@@ -341,13 +341,13 @@ function head() {
 function vGate() {
   const r = UI.reg, l = UI.login, reg = UI.tab === 'reg', ks = known();
   const inp = (f, label, v, x = '') => `<label class="f">${label}<input data-f="${f}" value="${esc(v)}" ${x}></label>`;
-  const num = 'inputmode="numeric" autocomplete="off" maxlength="16"', pin = 'type="password" inputmode="numeric" maxlength="4"';
-  const form = reg ? inp('reg.code', 'รหัสเงินเดือน', r.code, num) +
+  const num = 'inputmode="numeric" autocomplete="off" maxlength="5" placeholder="เช่น 00013"', pin = 'type="password" inputmode="numeric" maxlength="4"';
+  const form = reg ? inp('reg.code', 'รหัสเงินเดือน 5 หลัก', r.code, num) +
       `<label class="f">คำนำหน้า<select data-f="reg.title"><option value="">เลือกคำนำหน้า</option>${TITLES.map(t => `<option ${r.title === t ? 'selected' : ''}>${t}</option>`).join('')}</select></label>` + inp('reg.first', 'ชื่อ', r.first, 'maxlength="60" autocomplete="given-name"') + inp('reg.last', 'นามสกุล', r.last, 'maxlength="60" autocomplete="family-name"') +
       `<label class="f">ตำแหน่ง<select data-f="reg.pos"><option value="">เลือกตำแหน่ง</option>${Object.entries(POS).map(([k, t]) => `<option value="${k}" ${r.pos === k ? 'selected' : ''}>${t}</option>`).join('')}</select></label>` +
       `<div class="two">${inp('reg.pin', 'ตั้งรหัส 4 หลัก', r.pin, pin + ' autocomplete="new-password"')}${inp('reg.pin2', 'ใส่รหัสอีกครั้ง', r.pin2, pin + ' autocomplete="new-password"')}</div>` + (joinOn ? inp('reg.join', 'รหัสเข้าร่วม (ขอจากผู้ดูแล)', r.join, 'maxlength="30" autocomplete="off"') : '')
     : (ks.length ? `<label class="f">รหัสเงินเดือน<select data-f="login.pick" data-r="1">${ks.map(x => `<option value="${esc(x.code)}" ${l.pick === x.code ? 'selected' : ''}>${esc(x.code)} · ${esc(x.name)}</option>`).join('')}<option value="other" ${l.pick === 'other' ? 'selected' : ''}>กรอกรหัสเงินเดือนเอง</option></select></label>` : '') +
-      (!ks.length || l.pick === 'other' ? inp('login.code', ks.length ? 'กรอกรหัสเงินเดือน' : 'รหัสเงินเดือน', l.code, num) : '') + inp('login.pin', 'รหัส 4 หลัก', l.pin, pin + ' autocomplete="off"');
+      (!ks.length || l.pick === 'other' ? inp('login.code', ks.length ? 'กรอกรหัสเงินเดือน 5 หลัก' : 'รหัสเงินเดือน 5 หลัก', l.code, num) : '') + inp('login.pin', 'รหัส 4 หลัก', l.pin, pin + ' autocomplete="off"');
   return `<section class="panel gate"><h1>${reg ? 'สมัครก่อนเข้าใช้งาน' : 'เข้าสู่ระบบ'}</h1>
     <p class="muted">${reg ? 'สมัครครั้งเดียว ครั้งต่อไปใช้รหัสเงินเดือนกับรหัส 4 หลัก' : 'เลือกหรือกรอกรหัสเงินเดือน แล้วใส่รหัส 4 หลัก'}</p>
     <div class="seg"><button data-a="tab" data-v="reg" aria-pressed="${reg}" class="${reg ? 'on' : ''}">สมัครใช้งาน</button><button data-a="tab" data-v="in" aria-pressed="${!reg}" class="${reg ? '' : 'on'}">เข้าสู่ระบบ</button></div>
@@ -526,10 +526,10 @@ async function editMember(i) {
   const inp = (n, label, x) => `<label class="f">${label}<input name="${n}" autocomplete="off" value="${esc(v[n])}" ${x}></label>`;
   for (;;) {
     const r = await ask({ title: 'แก้ข้อมูลสมาชิก', body: 'เปลี่ยนตำแหน่งแล้ว ใบเบิกทุกเดือนของคนนี้จะคิดตามเรทตำแหน่งใหม่', ok: 'บันทึก',
-      fields: inp('code', 'รหัสเงินเดือน', 'inputmode="numeric" maxlength="16"' + (admin ? ' readonly' : '')) + sel('title', 'คำนำหน้า', TITLES.map(t => [t, t])) + inp('first', 'ชื่อ', 'maxlength="60"') + inp('last', 'นามสกุล', 'maxlength="60"') + sel('pos', 'ตำแหน่ง', Object.entries(POS)) + (err ? `<p class="err" role="alert">${esc(err)}</p>` : '') });
+      fields: inp('code', 'รหัสเงินเดือน 5 หลัก', 'inputmode="numeric" maxlength="5"' + (admin ? ' readonly' : '')) + sel('title', 'คำนำหน้า', TITLES.map(t => [t, t])) + inp('first', 'ชื่อ', 'maxlength="60"') + inp('last', 'นามสกุล', 'maxlength="60"') + sel('pos', 'ตำแหน่ง', Object.entries(POS)) + (err ? `<p class="err" role="alert">${esc(err)}</p>` : '') });
     if (!r) return null;
     v = { code: digits(r.code), title: r.title, first: cleanName(r.first), last: cleanName(r.last), pos: r.pos };
-    err = !okCode(v.code) ? CODE_MSG : !TITLES.includes(v.title) ? 'เลือกคำนำหน้าก่อน' : !v.first || !v.last ? 'กรอกชื่อและนามสกุลให้ครบ' : !POS[v.pos] ? 'เลือกตำแหน่งก่อน' : '';
+    err = !okCode(v.code) ? codeMsg(v.code) : !TITLES.includes(v.title) ? 'เลือกคำนำหน้าก่อน' : !v.first || !v.last ? 'กรอกชื่อและนามสกุลให้ครบ' : !POS[v.pos] ? 'เลือกตำแหน่งก่อน' : '';
     if (!err && v.code !== old && await BE.get('codes/' + v.code)) err = 'มีสมาชิกคนอื่นใช้รหัสเงินเดือนนี้แล้ว';
     if (!err) break;
   }
