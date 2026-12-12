@@ -397,7 +397,9 @@ function vGate() {
     <div class="seg"><button data-a="tab" data-v="reg" aria-pressed="${reg}" class="${reg ? 'on' : ''}">สมัครใช้งาน</button><button data-a="tab" data-v="in" aria-pressed="${!reg}" class="${reg ? '' : 'on'}">เข้าสู่ระบบ</button></div>
     <form data-s="${reg ? 'reg' : 'in'}" novalidate>${form}${UI.err ? `<p class="err" role="alert">${esc(UI.err)}</p>` : ''}<button class="btn pri block" style="margin-top:20px">${reg ? 'สมัคร' : 'เข้าสู่ระบบ'}</button></form></section>`;
 }
-const listHtml = (d, s) => `<ul class="ppl">${people(d, s.id).map(p => `<li class="${p.mid === meId ? 'me' : ''}"><span>${esc(full(p.mid))}<small>${posOf(p.mid)}</small></span>${p.by ? '<span class="tag b">แอดมินลงให้</span>' : `<b class="num">${clock(p.at)} น.</b>`}${isAdmin() ? btn('remove', 'ลบ', 'sm dan', { d, k: s.id, i: p.slot }) : ''}</li>`).join('')}</ul>`;
+/* ปฏิทินและสรุปรายเดือน: สมาชิกเห็นเฉพาะเวรของตัวเอง ผู้ดูแลเห็นทุกคน */
+const visible = (d, k) => isAdmin() ? people(d, k) : people(d, k).filter(p => p.mid === meId);
+const listHtml = (d, s, list = people(d, s.id)) => `<ul class="ppl">${list.map(p => `<li class="${p.mid === meId ? 'me' : ''}"><span>${esc(full(p.mid))}<small>${posOf(p.mid)}</small></span>${p.by ? '<span class="tag b">แอดมินลงให้</span>' : `<b class="num">${clock(p.at)} น.</b>`}${isAdmin() ? btn('remove', 'ลบ', 'sm dan', { d, k: s.id, i: p.slot }) : ''}</li>`).join('')}</ul>`;
 function vDuty() {
   const d = today();
   return `<div class="hello"><div><h1>ลงเวรวันนี้</h1><p class="muted">${dayText(d)}</p></div><p class="clock num">${clock(now())} น.</p></div>${DB.area?.on ? `<p class="muted" style="margin:-6px 0 16px">ลงชื่อได้เฉพาะในพื้นที่ รัศมี ${DB.area.r} เมตรจากจุดที่กำหนด เปิดตำแหน่งในมือถือก่อนกดลงชื่อ ระบบใช้ตำแหน่งตรวจครั้งเดียวแล้วลบทิ้ง</p>` : ''}
@@ -417,31 +419,31 @@ function fillForm(d) {
     <button class="btn pri block" style="margin-top:14px">ลงเวรให้</button></form>`;
 }
 function vCalendar() {
-  const m = UI.month, first = utc(m + '-01').getUTCDay(), n = new Date(Date.UTC(+m.slice(0, 4), +m.slice(5), 0)).getUTCDate(), t = today();
+  const all = isAdmin(), m = UI.month, first = utc(m + '-01').getUTCDay(), n = new Date(Date.UTC(+m.slice(0, 4), +m.slice(5), 0)).getUTCDate(), t = today();
   let h = TH_DS.map(d => `<div class="dow">${d}</div>`).join('') + '<div></div>'.repeat(first);
   for (let i = 1; i <= n; i++) {
-    const d = `${m}-${String(i).padStart(2, '0')}`, c = SHIFTS.map(s => people(d, s.id)), mine = c.some(l => l.some(p => p.mid === meId));
-    h += `<button class="day num ${d === t ? 'today' : ''} ${d === UI.day ? 'sel' : ''} ${d > t ? 'next' : ''}" data-a="day" data-d="${d}" aria-pressed="${d === UI.day}" aria-label="${esc(dayText(d) + ' ' + SHIFTS.map((s, j) => `${s.name} ${c[j].length} คน`).join(' ') + (mine ? ' มีเวรของคุณ' : ''))}"><b><span>${i}</span>${mine ? '<i class="star"></i>' : ''}</b>
-      <span class="pips">${SHIFTS.map((s, j) => c[j].length ? `<i style="${s.color}">${c[j].length}</i>` : '').join('')}</span></button>`;
+    const d = `${m}-${String(i).padStart(2, '0')}`, c = SHIFTS.map(s => visible(d, s.id)), mine = c.some(l => l.some(p => p.mid === meId));
+    h += `<button class="day num ${d === t ? 'today' : ''} ${d === UI.day ? 'sel' : ''} ${d > t ? 'next' : ''}" data-a="day" data-d="${d}" aria-pressed="${d === UI.day}" aria-label="${esc(dayText(d) + ' ' + (all ? SHIFTS.map((s, j) => `${s.name} ${c[j].length} คน`).join(' ') + (mine ? ' มีเวรของคุณ' : '') : SHIFTS.filter((s, j) => c[j].length).map(s => s.name).join(' ')))}"><b><span>${i}</span>${all && mine ? '<i class="star"></i>' : ''}</b>
+      <span class="pips">${SHIFTS.map((s, j) => c[j].length ? `<i style="${s.color}">${all ? c[j].length : LETTER[s.id]}</i>` : '').join('')}</span></button>`;
   }
-  const d = UI.day, any = SHIFTS.filter(s => people(d, s.id).length);
-  return `<div class="home"><section class="panel"><div class="mhead"><h2>${monthText(m)}</h2>${btn('month', 'ก่อนหน้า', 'sm', { n: -1 })}${btn('month', 'ถัดไป', 'sm', { n: 1 })}</div><div class="cal">${h}</div>
-    <div class="legend">${SHIFTS.map(s => `<span style="${s.color}"><i></i>${esc(s.name)}</span>`).join('')}<span><b class="star"></b>วันที่ฉันลงเวร</span></div></section>
-    <section class="panel"><h2 style="margin:0 0 10px">${dayText(d)}</h2>${any.map(s => `<div class="shift" style="${s.color}"><h3>${esc(s.name)}</h3><p class="muted num">${s.text} · ${people(d, s.id).length} จาก ${capOf(s, d)} คน</p>${listHtml(d, s)}</div>`).join('') || '<p class="muted">ไม่มีคนลงเวรในวันนี้</p>'}${isAdmin() && d <= t ? fillForm(d) : ''}</section></div>`;
+  const d = UI.day, any = SHIFTS.filter(s => visible(d, s.id).length);
+  return `<div class="home"><section class="panel"><div class="mhead"><h2>${all ? '' : 'เวรของฉัน '}${monthText(m)}</h2>${btn('month', 'ก่อนหน้า', 'sm', { n: -1 })}${btn('month', 'ถัดไป', 'sm', { n: 1 })}</div><div class="cal">${h}</div>
+    <div class="legend">${SHIFTS.map(s => `<span style="${s.color}"><i></i>${esc(s.name)}</span>`).join('')}${all ? '<span><b class="star"></b>วันที่ฉันลงเวร</span>' : ''}</div></section>
+    <section class="panel"><h2 style="margin:0 0 10px">${dayText(d)}</h2>${any.map(s => `<div class="shift" style="${s.color}"><h3>${esc(s.name)}</h3><p class="muted num">${s.text}${all ? ` · ${people(d, s.id).length} จาก ${capOf(s, d)} คน` : ''}</p>${listHtml(d, s, visible(d, s.id))}</div>`).join('') || '<p class="muted">' + (all ? 'ไม่มีคนลงเวรในวันนี้' : 'คุณไม่มีเวรในวันนี้') + '</p>'}${isAdmin() && d <= t ? fillForm(d) : ''}</section></div>`;
 }
 const monthDays = () => Object.keys(DB.duties || {}).filter(d => d.startsWith(UI.month)).sort();
 function report() {
   const m = {};
-  for (const d of monthDays()) for (const s of SHIFTS) for (const p of people(d, s.id)) {
+  for (const d of monthDays()) for (const s of SHIFTS) for (const p of visible(d, s.id)) {
     const r = m[p.mid] ??= { id: p.mid, all: 0, by: {} }; r.by[s.id] = (r.by[s.id] || 0) + 1; r.all++;
   }
   return Object.values(m).sort((a, b) => byName(a.id, b.id));
 }
 function vReport() {
   const rows = report();
-  return `<div class="mhead"><h1 style="flex:1">สรุป${monthText(UI.month)}</h1>${btn('month', 'ก่อนหน้า', 'sm', { n: -1 })}${btn('month', 'ถัดไป', 'sm', { n: 1 })}</div>
+  return `<div class="mhead"><h1 style="flex:1">สรุป${isAdmin() ? '' : 'เวรของฉัน '}${monthText(UI.month)}</h1>${btn('month', 'ก่อนหน้า', 'sm', { n: -1 })}${btn('month', 'ถัดไป', 'sm', { n: 1 })}</div>
     <section class="panel">${rows.length ? `<div class="scroll" tabindex="0"><table class="num"><thead><tr><th>ชื่อ</th>${SHIFTS.map(s => `<th>${esc(s.name)}</th>`).join('')}<th>รวม</th></tr></thead><tbody>${rows.map(r =>
-      `<tr><td>${esc(full(r.id))}<br><small class="muted">${posOf(r.id)}</small></td>${SHIFTS.map(s => `<td>${r.by[s.id] || 0}</td>`).join('')}<td><b>${r.all}</b></td></tr>`).join('')}</tbody></table></div>` : '<p class="muted">เดือนนี้ยังไม่มีคนลงเวร</p>'}</section>
+      `<tr><td>${esc(full(r.id))}<br><small class="muted">${posOf(r.id)}</small></td>${SHIFTS.map(s => `<td>${r.by[s.id] || 0}</td>`).join('')}<td><b>${r.all}</b></td></tr>`).join('')}</tbody></table></div>` : `<p class="muted">${isAdmin() ? 'เดือนนี้ยังไม่มีคนลงเวร' : 'เดือนนี้คุณยังไม่มีเวร'}</p>`}</section>
     ${isAdmin() && rows.length ? `<div class="acts" style="margin-top:14px">${btn('csv', 'ดาวน์โหลดไฟล์เปิดใน Excel', 'pri')}</div><p class="muted" style="margin-top:6px">ไฟล์มีรหัสเงินเดือนและเวลาลงชื่อทุกรายการ เฉพาะผู้ดูแลดาวน์โหลดได้</p>` : ''}`;
 }
 function csvText() {
