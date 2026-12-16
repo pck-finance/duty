@@ -682,17 +682,14 @@ async function editMember(i) {
   if (v.code !== old) Object.assign(u, { ['codes/' + v.code]: i, ['private/' + i]: { ...DB.private[i], code: v.code } }, old ? { ['codes/' + old]: null } : {});
   await BE.update(u);
 }
-async function saveJoin() {
-  const c = cleanName(UI.join.code); if (c.length < 6) return 'รหัสเข้าร่วมต้องมีอย่างน้อย 6 ตัว';
-  await BE.update({ 'config/join': c, 'config/joinOn': true }); UI.join = null;
-}
+/* ยกเลิกรหัสเข้าร่วมแล้ว: ถ้ายังมีค่าเก่าค้างใน Firebase ผู้ดูแลที่เปิดหน้านี้จะลบให้ครั้งเดียว */
+let joinCleared = false;
+function clearJoin() { if (joinCleared || !(DB.config.join || DB.config.joinOn)) return; joinCleared = true; BE.update({ 'config/join': null, 'config/joinOn': null }).then(() => { joinOn = false; }, e => { joinCleared = false; console.error(e); }); }
 function vAdmin() {
   if (!isAdmin()) return '<h1>หน้านี้สำหรับผู้ดูแล</h1>';
   if (!DB.config) return '<p class="muted">กำลังโหลด…</p>';
-  const cur = DB.config.join || ''; UI.join ??= { code: cur };
-  return `<h1>รหัสเข้าร่วม</h1><p class="muted" style="margin-bottom:14px">คนที่จะสมัครต้องใส่รหัสนี้ คนนอกที่ได้ลิงก์ไปจะสมัครไม่ได้ สมาชิกเดิมไม่กระทบ</p>
-    <form class="panel" data-s="join" novalidate style="margin-bottom:26px">${cur ? '' : '<p class="err" style="margin:0 0 12px">ยังไม่ได้ตั้งรหัสเข้าร่วม ตอนนี้ใครมีลิงก์ก็สมัครได้</p>'}<div class="joinrow"><label class="f" style="margin:0">รหัสเข้าร่วม 6–30 ตัว<input data-f="join.code" maxlength="30" autocomplete="off" value="${esc(UI.join.code)}"></label><button class="btn pri">บันทึกรหัส</button></div></form>
-    ${areaForm()}<h1>สมาชิก (${active().length})</h1><p class="muted" style="margin-bottom:14px">คนที่ลืมรหัส 4 หลัก ให้ผู้ดูแลตั้งรหัสใหม่ให้ที่นี่ ${isOwner() ? 'ผู้ดูแลที่คุณเพิ่มจะเห็นใบเบิก ปรับเรท และแก้ข้อมูลสมาชิกได้' : 'การเพิ่มหรือถอดผู้ดูแลเป็นของผู้ดูแลหลักเท่านั้น'}</p><section class="panel">${active().map(i => `<div class="row"><div><b>${esc(full(i))}</b> ${i === DB.admin ? '<span class="tag b">ผู้ดูแลหลัก</span>' : DB.admins?.[i] === true ? '<span class="tag b">ผู้ดูแล</span>' : ''}<p class="muted">${posOf(i)} · รหัสเงินเดือน <span class="num">${esc(DB.private?.[i]?.code || '-')}</span></p></div>
+  clearJoin();
+  return `    ${areaForm()}<h1>สมาชิก (${active().length})</h1><p class="muted" style="margin-bottom:14px">คนที่ลืมรหัส 4 หลัก ให้ผู้ดูแลตั้งรหัสใหม่ให้ที่นี่ ${isOwner() ? 'ผู้ดูแลที่คุณเพิ่มจะเห็นใบเบิก ปรับเรท และแก้ข้อมูลสมาชิกได้' : 'การเพิ่มหรือถอดผู้ดูแลเป็นของผู้ดูแลหลักเท่านั้น'}</p><section class="panel">${active().map(i => `<div class="row"><div><b>${esc(full(i))}</b> ${i === DB.admin ? '<span class="tag b">ผู้ดูแลหลัก</span>' : DB.admins?.[i] === true ? '<span class="tag b">ผู้ดูแล</span>' : ''}<p class="muted">${posOf(i)} · รหัสเงินเดือน <span class="num">${esc(DB.private?.[i]?.code || '-')}</span></p></div>
     ${isOwner() && i !== meId ? btn('role', DB.admins?.[i] === true ? 'ถอดผู้ดูแล' : 'ตั้งเป็นผู้ดูแล', 'sm', { i }) : ''}${canEdit(i) ? btn('edit', 'แก้ข้อมูล', 'sm', { i }) : ''}${canEdit(i) || i === meId ? btn('pin', 'ตั้งรหัสใหม่', 'sm', { i }) : ''}${i !== meId && canEdit(i) ? btn('ban', 'ลบสมาชิก', 'sm dan', { i }) : ''}</div>`).join('')}</section>`;
 }
 const VIEWS = { duty: vDuty, calendar: vCalendar, report: vReport, claim: vClaim, admin: vAdmin };
@@ -756,7 +753,7 @@ async function gate(fn) {
   busy = false; render();
 }
 document.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (b) ACT[b.dataset.a](b.dataset); });
-document.addEventListener('submit', e => { const k = e.target.dataset.s; if (!k) return; e.preventDefault(); if (k === 'fill') act(fillFor, 'ลงเวรให้แล้ว'); else if (k === 'rate') act(saveRates, 'บันทึกเรทแล้ว'); else if (k === 'area') act(saveArea, 'บันทึกพื้นที่แล้ว'); else if (k === 'join') act(saveJoin, 'บันทึกรหัสเข้าร่วมแล้ว'); else gate(k === 'reg' ? register : login); });
+document.addEventListener('submit', e => { const k = e.target.dataset.s; if (!k) return; e.preventDefault(); if (k === 'fill') act(fillFor, 'ลงเวรให้แล้ว'); else if (k === 'rate') act(saveRates, 'บันทึกเรทแล้ว'); else if (k === 'area') act(saveArea, 'บันทึกพื้นที่แล้ว'); else gate(k === 'reg' ? register : login); });
 document.addEventListener('input', e => { const p = e.target.dataset.f; if (!p) return; const [a, b] = p.split('.'); UI[a][b] = e.target.value; if (e.target.dataset.r) { render(); $(`[data-f="${p}"]`).focus(); } });
 document.addEventListener('change', e => { if (e.target.id === 'pick-month') { setMonth(e.target.value); $('#pick-month').focus(); } });
 addEventListener('hashchange', () => { UI.rate = UI.join = UI.area = null; render(); scrollTo(0, 0); });
